@@ -5,7 +5,7 @@ import { Message } from '../../../models/message.model';
 import { Observable, firstValueFrom, map, of, switchMap } from 'rxjs';
 import { StorageProvider } from '../storage-provider';
 import { Group, Membership } from '../../../models';
-import { GroupInvitation } from '../../../models/groupInvitation';
+import { GroupInvitation } from '../../../models';
 import { UtilsService } from '../../../shared/services/utils-service/utilsService';
 
 @Injectable({
