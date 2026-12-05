@@ -5,7 +5,7 @@ import { MessageInputComponent } from '../../../features/chat/message-input/mess
 import { rxResource } from '@angular/core/rxjs-interop';
 import { Observable } from 'rxjs';
 import { HeaderComponent } from '../header/header';
-import { Group, Modal } from '../../../models';
+import { Group, Modal } from '@models';
 import { Router, RouterModule } from "@angular/router";
 import { GroupService } from '../../../features/group/group-service/group-service';
 import { StorageService } from '../../data-access/storage.service';

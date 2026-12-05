@@ -1,4 +1,4 @@
-import { Contact, RegistrationOptions } from "../../../models";
+import { Contact, RegistrationOptions } from "@models";
 import { Observable } from "rxjs";
 
 export abstract class AuthenticateService {

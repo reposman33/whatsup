@@ -1,6 +1,6 @@
 import { inject, Injectable } from '@angular/core';
-import { Contact, Group, Membership } from '../../models';
-import { Message } from '../../models';
+import { Contact, Group, Membership } from '@models';
+import { Message } from '@models';
 import { StorageProvider } from './storage-provider';
 import { Observable } from 'rxjs';
 import { DocumentData, DocumentReference } from '@angular/fire/firestore';

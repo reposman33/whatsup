@@ -10,7 +10,7 @@ import {
 } from '@angular/fire/auth';
 import { setPersistence, browserSessionPersistence } from 'firebase/auth';
 
-import { Contact, RegistrationOptions } from '../../../../models';
+import { Contact, RegistrationOptions } from '@models';
 import { from, Observable } from 'rxjs';
 import { doc, Firestore, setDoc } from '@angular/fire/firestore';
 import { FirestoreService } from '../../../../core/data-access/firestore/firestore.service';

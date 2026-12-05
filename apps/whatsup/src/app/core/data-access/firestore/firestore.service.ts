@@ -1,11 +1,11 @@
 import { inject, Injectable } from '@angular/core';
 import { addDoc, collection, collectionData, doc, documentId, getDoc, Firestore, query, where, orderBy, DocumentReference, DocumentData, getDocs, deleteDoc, docData, updateDoc } from '@angular/fire/firestore';
-import { Contact } from '../../../models/contact.model';
-import { Message } from '../../../models/message.model';
+import { Contact } from '@models';
+import { Message } from '@models';
 import { Observable, firstValueFrom, map, of, switchMap } from 'rxjs';
 import { StorageProvider } from '../storage-provider';
-import { Group, Membership } from '../../../models';
-import { GroupInvitation } from '../../../models';
+import { Group, Membership } from '@models';
+import { GroupInvitation } from '@models';
 import { UtilsService } from '../../../shared/services/utils-service/utilsService';
 
 @Injectable({

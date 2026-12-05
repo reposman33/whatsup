@@ -1,5 +1,5 @@
-import { Contact, Group, Membership } from '../../models';
-import { Message } from '../../models';
+import { Contact, Group, Membership } from '@models';
+import { Message } from '@models';
 import { Observable } from 'rxjs';
 import { DocumentData, DocumentReference } from '@angular/fire/firestore';
 
