@@ -13,6 +13,7 @@ import { GroupComponent } from '../../../features/group/group/group';
 import { ChatService } from '../../../shared/services/chat-service/chat.service';
 import { ConversationComponent } from '../../../features/conversation/conversation';
 
+type Modal = 'newgroup' | 'dialog';
 @Component({
   selector: 'main-layout',
   imports: [ContactComponent, ConversationComponent, GroupComponent, HeaderComponent, MessageInputComponent, RouterModule],
@@ -38,9 +39,9 @@ export class MainLayoutComponent  {
       this.storageService.getPendingGroups(this.authService.currentContact()?.id || '1')
   });
   
-  openModal() {
+  openModal(modal: Modal) {
     this.groupService.addingNewGroup.set(true)
-    this.router.navigate([{outlets: {modal: ['newgroup']}}])
+    this.router.navigate([{outlets: {modal: [modal]}}])
   }
 
   closeModal(event: PointerEvent | KeyboardEvent) {

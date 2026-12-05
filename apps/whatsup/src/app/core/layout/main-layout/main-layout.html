@@ -33,7 +33,7 @@
 
       <button
         class="self-end mt-auto w-1/3 border-2 rounded-full bg-dusk border-gray-200 hover:cursor-pointer hover:bg-dusk-light"
-        (click)="openModal()" >
+        (click)="openModal('newgroup')" >
         <img
           src="/assets/img/add_button.svg"
           alt="nieuwe groep toevoegen"
@@ -69,6 +69,11 @@
         (click)="closeModal($event)"
         (keyup)="closeModal($event)"
         tabindex="0">
+
+        <!-- hier wordt een dialog vertoond met een uitnodiging voor een groep te accepteren  -->
+         <!-- @if() {
+          
+         } -->
 
       <!--  deze router-outlet is voor de modal die de CreateEditGroupComponent vertoont -->
       <router-outlet name="modal" 
