@@ -3,6 +3,9 @@ import { inject, Injectable } from '@angular/core';
 import { AppConfig } from '../../../environment';
 import { firstValueFrom } from 'rxjs/internal/firstValueFrom';
 import { catchError, map, of, timeout, TimeoutError } from 'rxjs';
+import { GroupService } from '../../../features/group/group-service/group-service';
+import { Modal } from '@models';
+import { Router } from '@angular/router';
 
 interface TranslateResponse {
   responseData: {translatedText: string}
@@ -13,7 +16,8 @@ interface TranslateResponse {
 })
 export class UtilsService {
   private http = inject(HttpClient)
-
+  protected router = inject(Router)
+  protected groupService = inject(GroupService)
 
   public getFormattedDateTime(date: Date): string {
     const now = new Intl.DateTimeFormat("nl-NL", {
@@ -26,8 +30,12 @@ export class UtilsService {
   return now.slice(0, now.length-5)
   }
 
-  async translateText(textToTranslate: string, sourceLang: string, targetLang: string): Promise<string> {  
+  openModal(modal: Modal) {
+    this.groupService.addingNewGroup.set(true)
+    this.router.navigate([{outlets: {modal: [modal]}}])
+  }
 
+  async translateText(textToTranslate: string, sourceLang: string, targetLang: string): Promise<string> {  
     return firstValueFrom(this.http.get<TranslateResponse>(`${AppConfig.translateUrl}?q=${textToTranslate}&langpair=${sourceLang}|${targetLang}`)
     .pipe(
       map((response) => {
