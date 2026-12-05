@@ -1,5 +1,5 @@
 import { inject, Injectable, signal } from '@angular/core';
-import { Contact, RegistrationOptions } from '../../../models';
+import { Contact, RegistrationOptions } from '@models';
 import { AuthenticateService } from './auth-provider';
 import { firstValueFrom } from 'rxjs/internal/firstValueFrom';
 

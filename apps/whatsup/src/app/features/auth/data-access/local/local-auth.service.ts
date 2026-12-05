@@ -1,7 +1,7 @@
 import { inject, Injectable } from '@angular/core';
 import { AuthenticateService } from '../../../../features/auth/data-access/auth-provider';
 import { StorageService } from '../../../../core/data-access/storage.service';
-import { Contact, RegistrationOptions } from '../../../../models';
+import { Contact, RegistrationOptions } from '@models';
 import { of } from 'rxjs/internal/observable/of';
 import { Observable } from 'rxjs/internal/Observable';
 import { from } from 'rxjs/internal/observable/from';

@@ -1,10 +1,10 @@
 import { Injectable } from '@angular/core';
-import { Contact } from '../../../models/contact.model';
-import { Message } from '../../../models/message.model';
+import { Contact } from '@models';
+import { Message } from '@models';
 import { StorageProvider } from '../storage-provider';
 import { isContact } from '../../../shared/type-guards';
 import { Observable, of } from 'rxjs';
-import { Group, Membership } from '../../../models';
+import { Group, Membership } from '@models';
 import { DocumentData, DocumentReference } from '@angular/fire/firestore';
 
 @Injectable({

@@ -11,7 +11,9 @@
     "moduleResolution": "bundler",
     "emitDecoratorMetadata": false,
     "module": "preserve",
-    "paths": {}
+    "paths": {
+      "@models": ["./src/app/models"],
+    }
   },
   "angularCompilerOptions": {
     "enableI18nLegacyMessageIdFormat": false,

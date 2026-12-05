@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, inject, model, ViewEncapsulation } from '@angular/core';
-import { Contact } from '../../../../models';
+import { Contact } from '@models';
 import { StorageService } from '../../../../core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { Observable, of, switchMap } from 'rxjs';
