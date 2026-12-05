@@ -1,6 +1,6 @@
 import { inject, Injectable } from '@angular/core';
 import { addDoc, collection, collectionData, doc, documentId, getDoc, Firestore, query, where, orderBy, DocumentReference, DocumentData, getDocs, deleteDoc, docData, updateDoc } from '@angular/fire/firestore';
-import { Contact } from '@models';
+import { Contact, New, WithId } from '@models';
 import { Message } from '@models';
 import { Observable, firstValueFrom, map, of, switchMap } from 'rxjs';
 import { StorageProvider } from '../storage-provider';
@@ -16,24 +16,19 @@ export class FirestoreService implements StorageProvider{
   private firestore = inject(Firestore);
   private utilsService = inject(UtilsService);
 
-  async addGroup(group: Group): Promise<DocumentReference<DocumentData, DocumentData>> {
+  async addGroup(group: New<Group>): Promise<DocumentReference<DocumentData, DocumentData>> {
     const groupCollectionRef = collection(this.firestore, 'groups')
     return await addDoc(groupCollectionRef, group)
   }
 
   // voeg nieuwe 'pending' invitations toe aan collectie
   async addGroupInvitations(contacts: Contact[], fromUserId: string, groupId: string) : Promise<DocumentReference<DocumentData, DocumentData>[]> {
-    if(!contacts || contacts.length === 0) {
-      throw new Error('Geen contacten meegegeven')
-    }
-
     const groupInvitationsCollectionRef = collection(this.firestore, 'groupInvitations')
-    const now = this.utilsService.getFormattedDateTime(new Date())
 
     return await Promise.all(contacts.map(contact => {
       const invitation = {
         acceptedAt: '',
-        createdAt: now,
+        createdAt: this.utilsService.getFormattedDateTime(new Date()),
         fromUserId: fromUserId,
         groupId: groupId,
         status: 'pending',
@@ -166,23 +161,32 @@ export class FirestoreService implements StorageProvider{
   }
 
   // Haal alle groepen op waarvoor de gebruiker is uitgenodigd op
-  getPendingGroups(userid: string): Observable<(Group & {invitationId: string})[]> {
+  getPendingGroups(userid: string): Observable<(WithId<Group> & {invitationId: string, fromUserId: string})[]> {
     const groupInvitationsQuery = query(collection(this.firestore, 'groupInvitations'), where("toUserId", "==", userid), where("status", "==", "pending"))
     
     return (collectionData(groupInvitationsQuery, {idField: 'id'}) as Observable<GroupInvitation[]>).pipe(
-      switchMap((groupInvitations): Observable<(Group & {invitationId: string})[]> => {
+      switchMap((groupInvitations): Observable<(WithId<Group> & {invitationId: string, fromUserId: string})[]> => {
         
         if(groupInvitations.length == 0) {
-          return of([]) as unknown as Observable<(Group & {invitationId: string})[]>
+          return of([]) as unknown as Observable<(WithId<Group> & {invitationId: string, fromUserId: string})[]>
         }
 
-        const invitationsByGroupId = new Map<string, string>(groupInvitations.map(inv => [inv.groupId, inv.id!]))
+        const invitationsByGroupId = new Map<string, string>(groupInvitations.map(inv => [inv.groupId, inv.id]))
         const groupsQuery = query(collection(this.firestore,'groups'), where(documentId(), "in", groupInvitations.map(inv => inv.groupId)))
 
-      return (collectionData(groupsQuery, {idField: 'id'}) as Observable<(Group & {invitationId: string})[]>).pipe(
-        // geef een Group array terug met de invitationId
-        map(groups => groups.map((group: Group) => ({...group, invitationId: invitationsByGroupId.get(group.id!)})))
-      ) as Observable<(Group & {invitationId: string})[]>
+      return (collectionData(groupsQuery, {idField: 'id'}) as Observable<(WithId<Group> & {invitationId: string, fromUserId: string})[]>)
+      .pipe(
+        // geef een Group array terug met de invitationId en de id van de aanmaker van de groep (fromUserId) toegevoegd aan elk Group object
+        map(groups => groups
+          .map((group: WithId<Group>) => (
+            {
+              ...group,
+              invitationId: invitationsByGroupId.get(group.id!),
+              fromUserId: groupInvitations.find(inv => inv.groupId === group.id)?.fromUserId
+            }
+          ))
+        )
+      ) as Observable<(WithId<Group> & {invitationId: string, fromUserId: string})[]>
       })
     )
   }
