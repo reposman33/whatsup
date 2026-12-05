@@ -5,13 +5,14 @@ import { MessageInputComponent } from '../../../features/chat/message-input/mess
 import { rxResource } from '@angular/core/rxjs-interop';
 import { Observable } from 'rxjs';
 import { HeaderComponent } from '../header/header';
-import { Group, Modal } from '@models';
+import { Group } from '@models';
 import { Router, RouterModule } from "@angular/router";
 import { GroupService } from '../../../features/group/group-service/group-service';
 import { StorageService } from '../../data-access/storage.service';
 import { GroupComponent } from '../../../features/group/group/group';
 import { ChatService } from '../../../shared/services/chat-service/chat.service';
 import { ConversationComponent } from '../../../features/conversation/conversation';
+import { UtilsService } from '../../../shared/services/utils-service/utilsService';
 
 @Component({
   selector: 'main-layout',
@@ -27,7 +28,8 @@ export class MainLayoutComponent  {
   protected chatService = inject(ChatService)
   protected storageService = inject(StorageService)
   protected router = inject(Router)
-  
+  protected utilsService = inject(UtilsService)
+
   protected groups = rxResource({
     stream: (): Observable<Group[]> => 
       this.storageService.getGroupsForContact(this.authService.currentContact()?.id || '')
@@ -38,10 +40,6 @@ export class MainLayoutComponent  {
       this.storageService.getPendingGroups(this.authService.currentContact()?.id || '1')
   });
   
-  openModal(modal: Modal) {
-    this.groupService.addingNewGroup.set(true)
-    this.router.navigate([{outlets: {modal: [modal]}}])
-  }
 
   closeModal(event: PointerEvent | KeyboardEvent) {
     if(event.target === event.currentTarget) {
