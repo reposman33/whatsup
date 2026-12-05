@@ -1,1 +1,1 @@
-export type Modal = 'newgroup' | 'dialog';
+export type Modal = 'newgroup' | 'invitation';
