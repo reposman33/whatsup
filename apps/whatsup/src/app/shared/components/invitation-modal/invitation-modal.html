@@ -1,0 +1,19 @@
+  <div class=" bg-paper text-ink rounded-md px-6 pt-6 pb-3 shadow-card w-[40vw] h-[30vh]">
+      
+    <div class="flex flex-col gap-2">
+      <p>Op {{data.createdAt}} maakte {{data.createdBy}} een uitnodiging voor jou om deel te nemen aan de groep</p>
+      <div class="text-2xl font-bold text-center">{{data.name}}</div>
+      <p class="text-sm text-blue-500 center">{{data.description}}</p>
+    </div>
+    
+    <div class="flex flex-col space-between items-center gap-8 mt-4">
+      <p class="text-center">Wil je deelnemen?</p>
+      <div class="flex gap-2">
+
+        <app-button (click)="acceptInvitation({$event: $event})">Accepteer</app-button>
+        <app-button (click)="declineInvitation({$event: $event})">Weiger</app-button>
+          
+      </div>
+    </div>
+
+  </div>
