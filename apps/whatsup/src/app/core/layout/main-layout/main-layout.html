@@ -25,7 +25,7 @@
           <group
             [id]="group.id || ''"
             [description]="group.description"
-            [naam]="group.name"
+            [name]="group.name"
             [(selectedGroupId)]="chatService.selectedGroupId">
           </group>
         }
@@ -33,7 +33,7 @@
 
       <button
         class="self-end mt-auto w-1/3 border-2 rounded-full bg-dusk border-gray-200 hover:cursor-pointer hover:bg-dusk-light"
-        (click)="utilsService.openModal('newgroup')" >
+        (click)="addNewGroup()" >
         <img
           src="/assets/img/add_button.svg"
           alt="nieuwe groep toevoegen"
