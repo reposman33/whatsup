@@ -41,6 +41,11 @@ export class MainLayoutComponent  {
   });
   
 
+  protected addNewGroup(){
+    this.groupService.addingNewGroup.set(true)
+    this.utilsService.openModal('newGroup')
+  }
+
   closeModal(event: PointerEvent | KeyboardEvent) {
     if(event.target === event.currentTarget) {
       this.router.navigate([{outlets: {modal: null}}])
