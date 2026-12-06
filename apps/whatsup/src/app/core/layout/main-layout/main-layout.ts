@@ -5,7 +5,7 @@ import { MessageInputComponent } from '../../../features/chat/message-input/mess
 import { rxResource } from '@angular/core/rxjs-interop';
 import { Observable } from 'rxjs';
 import { HeaderComponent } from '../header/header';
-import { Group } from '@models';
+import { Group, PendingGroup } from '@models';
 import { Router, RouterModule } from "@angular/router";
 import { GroupService } from '../../../features/group/group-service/group-service';
 import { StorageService } from '../../data-access/storage.service';
@@ -36,7 +36,7 @@ export class MainLayoutComponent  {
   });
 
   protected pendingGroups = rxResource({
-    stream: (): Observable<(Group & {invitationId: string})[]> => 
+    stream: (): Observable<PendingGroup[]> => 
       this.storageService.getPendingGroups(this.authService.currentContact()?.id || '1')
   });
   
