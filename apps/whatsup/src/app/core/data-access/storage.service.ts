@@ -1,5 +1,5 @@
 import { inject, Injectable } from '@angular/core';
-import { Contact, Group, Membership } from '@models';
+import { Contact, Group, Membership, New, PendingGroup } from '@models';
 import { Message } from '@models';
 import { StorageProvider } from './storage-provider';
 import { Observable } from 'rxjs';
@@ -11,7 +11,7 @@ import { DocumentData, DocumentReference } from '@angular/fire/firestore';
 export class StorageService {
   private storageProvider = inject(StorageProvider)
 
-  addGroup(group: Group): Promise<DocumentReference<DocumentData, DocumentData>> {
+  addGroup(group: New<Group>): Promise<DocumentReference<DocumentData, DocumentData>> {
     return this.storageProvider.addGroup(group)
   }
   
@@ -58,7 +58,7 @@ export class StorageService {
     return this.storageProvider.getMessagesByGroup(id)
   }
   
-  getPendingGroups(userid: string): Observable<(Group & {invitationId: string})[]> {
+  getPendingGroups(userid: string): Observable<PendingGroup[]> {
     return this.storageProvider.getPendingGroups(userid)
   }
 

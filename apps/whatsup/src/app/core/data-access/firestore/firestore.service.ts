@@ -1,11 +1,10 @@
 import { inject, Injectable } from '@angular/core';
 import { addDoc, collection, collectionData, doc, documentId, getDoc, Firestore, query, where, orderBy, DocumentReference, DocumentData, getDocs, deleteDoc, docData, updateDoc } from '@angular/fire/firestore';
-import { Contact, New, WithId } from '@models';
+import { Contact, GroupInvitation, New, PendingGroup } from '@models';
 import { Message } from '@models';
-import { Observable, firstValueFrom, map, of, switchMap } from 'rxjs';
+import { Observable, combineLatest, firstValueFrom, map, of, switchMap } from 'rxjs';
 import { StorageProvider } from '../storage-provider';
 import { Group, Membership } from '@models';
-import { GroupInvitation } from '@models';
 import { UtilsService } from '../../../shared/services/utils-service/utilsService';
 
 @Injectable({
@@ -161,36 +160,45 @@ export class FirestoreService implements StorageProvider{
   }
 
   // Haal alle groepen op waarvoor de gebruiker is uitgenodigd op
-  getPendingGroups(userid: string): Observable<(WithId<Group> & {invitationId: string, fromUserId: string})[]> {
+  getPendingGroups(userid: string): Observable<PendingGroup[]> {
     const groupInvitationsQuery = query(collection(this.firestore, 'groupInvitations'), where("toUserId", "==", userid), where("status", "==", "pending"))
     
-    return (collectionData(groupInvitationsQuery, {idField: 'id'}) as Observable<GroupInvitation[]>).pipe(
-      switchMap((groupInvitations): Observable<(WithId<Group> & {invitationId: string, fromUserId: string})[]> => {
-        
-        if(groupInvitations.length == 0) {
-          return of([]) as unknown as Observable<(WithId<Group> & {invitationId: string, fromUserId: string})[]>
+    return (collectionData(groupInvitationsQuery, {idField: 'id'}) as Observable<GroupInvitation[]>)
+    .pipe(
+      switchMap((groupInvitations): Observable<PendingGroup[]> => {
+        if (groupInvitations.length === 0) {
+          return of([]);
         }
-
-        const invitationsByGroupId = new Map<string, string>(groupInvitations.map(inv => [inv.groupId, inv.id]))
+        
+        const invitationsByGroupId = new Map<string, GroupInvitation>(groupInvitations.map(inv => [inv.groupId, inv]))
+        const inviterIds = [...new Set(groupInvitations.map(inv => inv.fromUserId))]
         const groupsQuery = query(collection(this.firestore,'groups'), where(documentId(), "in", groupInvitations.map(inv => inv.groupId)))
+        const contactsQuery = query(collection(this.firestore, 'contacts'), where(documentId(), "in", inviterIds))
 
-      return (collectionData(groupsQuery, {idField: 'id'}) as Observable<(WithId<Group> & {invitationId: string, fromUserId: string})[]>)
-      .pipe(
-        // geef een Group array terug met de invitationId en de id van de aanmaker van de groep (fromUserId) toegevoegd aan elk Group object
-        map(groups => groups
-          .map((group: WithId<Group>) => (
-            {
-              ...group,
-              invitationId: invitationsByGroupId.get(group.id!),
-              fromUserId: groupInvitations.find(inv => inv.groupId === group.id)?.fromUserId
-            }
-          ))
+        return combineLatest([
+          collectionData(groupsQuery, {idField: 'id'}) as Observable<Group[]>,
+          collectionData(contactsQuery, {idField: 'id'}) as Observable<Contact[]>
+        ]).pipe(
+          map(([groups, contacts]): PendingGroup[] => {
+            const contactById = new Map(contacts.map(contact => [contact.id, contact] as const))
+            return groups.flatMap((group: Group): PendingGroup[] => {
+              const inv = invitationsByGroupId.get(group.id)
+
+              return inv ? [{
+                ...group,
+                createdAt: inv.createdAt,
+                invitationId: inv.id,
+                fromUserId: inv.fromUserId,
+                toUserId: inv.toUserId,
+                createdBy: contactById.get(inv.fromUserId)?.name ?? 'onbekend'
+              }] : []
+            })
+          })
         )
-      ) as Observable<(WithId<Group> & {invitationId: string, fromUserId: string})[]>
       })
     )
   }
-  
+
   async getUserIdByEmailAddress(email:string): Promise<string | undefined> {
     const q = query(collection(this.firestore,'contacts'), where('email','==',email))
     const contacts = await firstValueFrom(collectionData(q, {idField: 'id'}))
