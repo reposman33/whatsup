@@ -94,7 +94,7 @@ export class CreateEditGroupComponent {
         invitedAt: now
       })
 
-      this.storageService.addGroupInvitations(this.selectedContacts() || [], this.authService.currentContact()?.id ?? '', addedGroup.id)
+      this.storageService.addGroupInvitations(this.selectedContacts(), this.authService.currentContact().id, addedGroup.id)
     }
 
     this.closeDialog()

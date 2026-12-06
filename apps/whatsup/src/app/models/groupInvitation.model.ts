@@ -1,5 +1,5 @@
 export type GroupInvitation = {
-  id: undefined | string;
+  id: string;
   acceptedAt: string;
   createdAt: string;
   fromUserId: string;
