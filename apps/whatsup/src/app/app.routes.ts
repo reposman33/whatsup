@@ -11,13 +11,18 @@ export const appRoutes: Route[] = [
     loadComponent: () => import('./core/layout/main-layout/main-layout').then(m => m.MainLayoutComponent),
     children: [
       {
-        path: 'newgroup',
+        path: 'newGroup',
         loadComponent: () => import('./features/group/create-new-group/create-edit-group').then(m => m.CreateEditGroupComponent),
         outlet: 'modal'
       },
       {
         path: 'editgroup/:groupId',
         loadComponent: () => import('./features/group/create-new-group/create-edit-group').then(m => m.CreateEditGroupComponent),
+        outlet: 'modal'
+      },
+      {
+        path: 'invitation',
+        loadComponent: () => import('./shared/components/invitation-modal/invitation-modal').then(m => m.InvitationModal),
         outlet: 'modal'
       },
       {
