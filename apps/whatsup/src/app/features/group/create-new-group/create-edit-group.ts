@@ -36,7 +36,7 @@ export class CreateEditGroupComponent {
   
   private currentUserId = this.authService.currentContact().id
 
-  group = rxResource({
+  contactsForGroup = rxResource({
     params: () => {
       const id = this.groupId();
       return id ? {groupId: id} : undefined
@@ -57,7 +57,7 @@ export class CreateEditGroupComponent {
 
   constructor(){
     effect(() => {
-      const currentGroup = this.group.value()
+      const currentGroup = this.contactsForGroup.value()
       if(currentGroup) {
         this.groupName.set(currentGroup.group.name)
         this.groupDescription.set(currentGroup.group.description)
@@ -73,8 +73,8 @@ export class CreateEditGroupComponent {
         name: this.groupName(),
         description: this.groupDescription()
       });
-      // alleen nieuwe contacten toevoeggen als ze nog niet in de collectie zitten
-      const newContacts = this.selectedContacts().filter((contact: Contact) => !this.group.value()?.contacts.some((c: Contact) => c.id === contact.id));
+
+      const newContacts = this.selectedContacts().filter((contact: Contact) => !this.contactsForGroup.value()?.contacts.some((c: Contact) => c.id === contact.id));
       this.storageService.addGroupInvitations(newContacts || [], this.authService.currentContact()?.id ?? '', this.groupId())
     } else {
       const addedGroup = await this.storageService.addGroup({
@@ -85,11 +85,10 @@ export class CreateEditGroupComponent {
 
       // voeg de aanmaker van de groep toe als member
       const userId = this.authService.currentContact().id
-      const userEmail = this.authService.currentContact().email
       this.storageService.addMembership({
         acceptedAt: now,
         contactId: userId,
-        email: userEmail,
+        email: this.authService.currentContact().email,
         groupId: addedGroup.id,
         invitedAt: now
       })
