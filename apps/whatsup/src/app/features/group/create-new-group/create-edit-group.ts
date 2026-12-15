@@ -56,12 +56,12 @@ export class CreateEditGroupComponent {
   })
 
   constructor(){
+    // initialiseer group en contacten
     effect(() => {
       const currentGroup = this.contactsForGroup.value()
       if(currentGroup) {
         this.groupName.set(currentGroup.group.name)
         this.groupDescription.set(currentGroup.group.description)
-        this.selectedContacts.set(currentGroup.contacts)
       }
     })
   }
@@ -69,6 +69,7 @@ export class CreateEditGroupComponent {
   async saveGroup() {
     const now = this.utilsService.getFormattedDateTime(new Date())
     if(this.isEditMode) {
+      // wijzig groep naam en beschrijving
       this.storageService.updateGroup(this.groupId(), {
         name: this.groupName(),
         description: this.groupDescription()
