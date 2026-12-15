@@ -16,6 +16,7 @@ import { AuthService } from '../../../auth/data-access/auth.service';
 export class SelectList {
   selectedContacts = model<Contact[]>([])
   authService = inject(AuthService)
+
   private currentUserId = this.authService.currentContact().id
 
   protected storageService = inject(StorageService)
@@ -33,14 +34,14 @@ export class SelectList {
   toggleContact(contact: Contact) {
     if(this.availableContacts.value()?.includes(contact)) {
       // contact verwijderen uit beschikbare availableContacts
-      this.availableContacts.update((availableContacts): Contact[] => availableContacts?.filter(c => c !== contact) ?? [])
+      this.availableContacts.update((availableContacts): Contact[] => availableContacts?.filter(c => c.id !== contact.id) ?? [])
       // contact toevoegen aan selectedContacts
       this.selectedContacts.update((selectedContacts): Contact[] => [...selectedContacts, contact]);
     } else if(this.selectedContacts()?.includes(contact)) {
       // contact toevoegen aan beschikbare contacten
       this.availableContacts.update((availableContacts): Contact[] => [...(availableContacts ?? []), contact].sort(this.sortContactsByNameAsc));
       // contact verwijderen uit selectedContacts
-      this.selectedContacts.update((selectedContacts): Contact[] => selectedContacts?.filter(c => c !== contact) ?? [])
+      this.selectedContacts.update((selectedContacts): Contact[] => selectedContacts.filter(c => c.id !== contact.id))
     }
   }
 
