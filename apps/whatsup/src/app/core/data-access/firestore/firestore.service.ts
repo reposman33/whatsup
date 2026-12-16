@@ -31,7 +31,7 @@ export class FirestoreService implements StorageProvider{
         fromUserId: fromUserId,
         groupId: groupId,
         status: 'pending',
-        toUserId: contact.id
+        toUserId: contact.contactId
       }
 
       return addDoc(groupInvitationsCollectionRef, invitation)
@@ -83,7 +83,7 @@ export class FirestoreService implements StorageProvider{
     if (!groupId) {
       return of([]) as Observable<Contact[]>;
     }
-    return (collectionData(query(collection(this.firestore, 'memberships'), where("groupId", "==", groupId)), {idField: 'id'}) as Observable<Membership[]>).pipe(
+    return (collectionData(query(collection(this.firestore, 'memberships'), where("groupId", "==", groupId)), {idField: 'contactId'}) as Observable<Membership[]>).pipe(
       switchMap((memberships: Membership[]): Observable<Contact[]> => {
         const userIds = memberships.map( (membership: Membership): string => membership.contactId);
         
@@ -92,7 +92,7 @@ export class FirestoreService implements StorageProvider{
         }
 
         return collectionData(
-          query(collection(this.firestore, 'contacts'), where(documentId(), "in", userIds)), {idField: 'id'}) as Observable<Contact[]>
+          query(collection(this.firestore, 'contacts'), where(documentId(), "in", userIds)), {idField: 'contactId'}) as Observable<Contact[]>
       })
     )
   }
@@ -147,7 +147,7 @@ export class FirestoreService implements StorageProvider{
           query(collection(this.firestore, 'contacts'), where(documentId(), "in", senderIds)), {idField: 'id'}) as Observable<Contact[]>).pipe(
             map((contacts: Contact[]) => {
 
-              const nameById = new Map(contacts.map((contact: Contact): [string, string] => [contact.id, contact.name]))
+              const nameById = new Map(contacts.map((contact: Contact): [string, string] => [contact.contactId, contact.contactName]))
 
               return messages.map((message: Message): Message => ({
                 ...message,
@@ -180,9 +180,9 @@ export class FirestoreService implements StorageProvider{
           collectionData(contactsQuery, {idField: 'id'}) as Observable<Contact[]>
         ]).pipe(
           map(([groups, contacts]): PendingGroup[] => {
-            const contactById = new Map(contacts.map(contact => [contact.id, contact] as const))
+            const contactById = new Map(contacts.map(contact => [contact.contactId, contact] as const))
             return groups.flatMap((group: Group): PendingGroup[] => {
-              const inv = invitationsByGroupId.get(group.id)
+              const inv = invitationsByGroupId.get(group.groupId)
 
               return inv ? [{
                 ...group,
@@ -190,7 +190,7 @@ export class FirestoreService implements StorageProvider{
                 invitationId: inv.id,
                 fromUserId: inv.fromUserId,
                 toUserId: inv.toUserId,
-                createdBy: contactById.get(inv.fromUserId)?.name ?? 'onbekend'
+                createdBy: contactById.get(inv.fromUserId)?.contactName ?? 'onbekend'
               }] : []
             })
           })

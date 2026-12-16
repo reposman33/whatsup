@@ -1,8 +1,8 @@
 export type Contact = {
-  id: string;
+  contactId: string;
   email: string;
   lastSigninTime?: string;
-  name: string;
+  contactName: string;
   password?: string;
   registrationTime: string;
 }

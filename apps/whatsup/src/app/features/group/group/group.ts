@@ -32,7 +32,7 @@ export class GroupComponent {
     
   deleteGroupMembership($event: {$event: MouseEvent, groupId: string}) {
     $event.$event.stopPropagation();
-    this.storageService.deleteGroupMembership($event.groupId, this.authService.currentContact().id, "Wil je echt je deelname aan deze groep beeindigen? Je zult dan geen berichten meer ontvangen van deze groep en je deelname wordt verwijderd."); 
+    this.storageService.deleteGroupMembership($event.groupId, this.authService.currentContact()?.contactId ?? '', "Wil je echt je deelname aan deze groep beeindigen? Je zult dan geen berichten meer ontvangen van deze groep en je deelname wordt verwijderd."); 
   }
 
   onEditGroup($event: {$event: MouseEvent, groupId: string}) {
