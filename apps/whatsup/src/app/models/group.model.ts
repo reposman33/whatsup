@@ -1,11 +1,11 @@
 export type Group = {
-  id: string;
+  groupId: string;
   createdAt: string;
   description: string;
   name: string;
 }
 
-export type New<T> = Omit<T, 'id'>
+export type New<T> = Omit<T, 'groupId'>
 
 // Een pendingGroup is een groep waarvoor iemand is uitgenodigd. Bij accepteren stuurt hij de invitationId, de id van de uitnodiger en de groupId terug als verificatie
 export type PendingGroup = Group & {

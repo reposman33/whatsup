@@ -38,11 +38,10 @@ export class FireBaseAuthService {
   login(email: string, password: string): Observable<Contact | undefined> {
     const promise = signInWithEmailAndPassword(this.firebaseAuth, email,password)
     .then(async (userCredential): Promise<Contact | undefined> => {
-      
       const contact = await this.firestoreService.getContact(userCredential.user.uid);
       if (contact) {
         contact.lastSigninTime = userCredential.user.metadata.lastSignInTime;
-        contact.id = userCredential.user.uid;
+        contact.contactId = userCredential.user.uid;
       }
       return contact;
     })
@@ -71,7 +70,7 @@ export class FireBaseAuthService {
       const _contact = {
         email: contact.email,
         lastSigninTime: '',
-        name: contact.name,
+        contactName: contact.name,
         registrationTime: this.utilsService.getFormattedDateTime(new Date()),
       };
       

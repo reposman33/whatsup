@@ -46,7 +46,7 @@ export class ChatService {
     stream: ({ params }): Observable<Contact[]> => params.selectedGroupId
     ? this.storageService.getContactsByGroup(params.selectedGroupId).pipe(
       // niet mezelf tonen als lid van deze groep...
-      map(contacts => contacts.filter(contact => contact.id !== this.authService.currentContact()?.id))
+      map(contacts => contacts.filter(contact => contact.contactId !== this.authService.currentContact()?.contactId))
     )
     : of([]) as Observable<Contact[]>
   });
@@ -66,7 +66,7 @@ export class ChatService {
     const message = {
       content: translated,
       groupId: this.selectedGroupId(),
-      sender: this.authService.currentContact()?.id || '',
+      sender: this.authService.currentContact()?.contactId || '',
       timeStamp: new Date().toISOString(),
     }
     // opslaan in Firestore db via service

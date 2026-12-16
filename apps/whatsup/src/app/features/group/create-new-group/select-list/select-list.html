@@ -5,7 +5,7 @@
     <div class="flex flex-col justify-center w-full">
 
       <div class="min-h-0 h-full overflow-y-auto w-full rounded-xl border-2 border-border p-2 mx-4">
-        @for(contact of availableContacts.value(); track contact.id) {
+        @for(contact of availableContacts.value(); track contact.contactId) {
           <button class="group relative rounded-xl w-full text-sm my-0.5 p-1 pl-2 hover:cursor-pointer
             bg-linear-to-b
             from-bg-gradient-start
@@ -20,7 +20,7 @@
             to-bg-gradient-start
             transition-opacity duration-300"
             [class.opacity-100]="false"></span>
-            <span class="relative z-10">{{contact.name}} - {{contact.email}}</span>
+            <span class="relative z-10">{{contact.contactName}} - {{contact.email}}</span>
           </button>
         }
       </div>
@@ -28,7 +28,7 @@
   </div>
 
   <div class="min-h-0 h-1/2 overflow-y-auto w-full rounded-xl border-2 border-border p-3 mx-4">
-    @for (contact of selectedContacts(); track contact.id) {
+    @for (contact of selectedContacts(); track contact.contactId) {
       <button class="group relative rounded-xl w-full text-sm my-0.5 p-1 pl-2 hover:cursor-pointer
         bg-linear-to-b
       from-bg-gradient-start
@@ -43,7 +43,7 @@
         to-bg-gradient-start
         transition-opacity duration-300"
         [class.opacity-100]="false"></span>
-      <span class="relative z-10">{{contact.name}} - {{contact.email}}</span>
+      <span class="relative z-10">{{contact.contactName}} - {{contact.email}}</span>
       </button>
     }          
   </div>

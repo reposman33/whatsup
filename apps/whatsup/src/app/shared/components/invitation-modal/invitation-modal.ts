@@ -18,7 +18,7 @@ export class InvitationModal {
   private router = inject(Router)
   protected authService = inject(AuthService)
   protected storageService = inject(StorageService)
-  protected toUserId = inject(AuthService).currentContact().id
+  protected toUserId = inject(AuthService).currentContact()?.contactId ?? ''
 
   data = this.router.currentNavigation()?.extras.state as PendingGroup
 
@@ -39,7 +39,7 @@ export class InvitationModal {
   }
 
   updateGroupInvitation(invitationId: string, status: 'accept' | 'decline') {
-    this.storageService.updateGroupInvitation(invitationId, this.data.id, status, this.authService.currentContact().id)
+    this.storageService.updateGroupInvitation(invitationId, this.data.invitationId, status, this.authService.currentContact()?.contactId ?? '')
   }
 
 }
