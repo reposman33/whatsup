@@ -34,9 +34,8 @@ export class CreateEditGroupComponent {
   private groupService = inject(GroupService)
   private storageService = inject(StorageService)
   
-  private currentUserId = this.authService.currentContact()?.contactId && '1'
-
-  contactsForGroup = rxResource({
+  // haal groep en contacten voor deze groep op 
+  groupAndContacts = rxResource({
     params: () => {
       const id = this.groupId();
       return id ? {groupId: id} : undefined
@@ -45,7 +44,7 @@ export class CreateEditGroupComponent {
       return this.storageService.getGroup(params.groupId).pipe(
         switchMap((group: Group): Observable<{group: Group, contacts: Contact[]}> => {
           return this.storageService.getContactsByGroup(params.groupId).pipe(
-            map((contacts: Contact[]): Contact[] => contacts.filter((contact: Contact) => contact.contactId !== this.currentUserId)),
+            map((contacts: Contact[]): Contact[] => contacts.filter((contact: Contact) => contact.contactId !== this.authService.currentContact()?.contactId && '1')),
             map((contacts: Contact[]): {group: Group, contacts: Contact[]} => {
               return ({group, contacts});
             })
@@ -55,30 +54,26 @@ export class CreateEditGroupComponent {
     }
   })
 
-  constructor(){
+    constructor(){
     // initialiseer group en contacten
     effect(() => {
-      const currentGroup = this.contactsForGroup.value()
-      if(currentGroup) {
-        this.groupName.set(currentGroup.group.name)
-        this.groupDescription.set(currentGroup.group.description)
+      const groupAndContacts = this.groupAndContacts.value()
+      if(groupAndContacts) {
+        this.groupName.set(groupAndContacts.group.name)
+        this.groupDescription.set(groupAndContacts.group.description)
+        this.selectedContacts.set(groupAndContacts.contacts)
       }
     })
   }
 
   async saveGroup() {
     const now = this.utilsService.getFormattedDateTime(new Date())
-    if(this.isEditMode) {
-      // wijzig groep naam en beschrijving
-      this.storageService.updateGroup(this.groupId(), {
-        name: this.groupName(),
-        description: this.groupDescription()
-      });
+    let id = this.groupId()
 
-      const newContacts = this.selectedContacts().filter((contact: Contact) => !this.contactsForGroup.value()?.contacts.some((c: Contact) => c.id === contact.id));
-      this.storageService.addGroupInvitations(newContacts || [], this.authService.currentContact()?.id ?? '', this.groupId())
-    } else {
-      const addedGroup = await this.storageService.addGroup({
+    if (!this.isEditMode) {
+      // === Nieuwe groep aanmaken
+      // 1: maak nieuwe groep
+      const newGroup = await this.storageService.addGroup({
         createdAt: now,
         name: this.groupName(),
         description: this.groupDescription()
