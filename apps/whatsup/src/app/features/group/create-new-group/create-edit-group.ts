@@ -1,10 +1,10 @@
-import { ChangeDetectionStrategy, Component, effect, inject, input, signal, ViewEncapsulation } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, input, linkedSignal, signal, ViewEncapsulation } from '@angular/core';
 import { StorageService } from '../../../core';
 import { GroupService } from '../group-service/group-service';
-import { Contact, Group } from '@models';
+import { Contact } from '@models';
 import { SelectList } from './select-list/select-list';
 import { rxResource } from '@angular/core/rxjs-interop';
-import { map, Observable, switchMap } from 'rxjs';
+import { map } from 'rxjs';
 import { AuthService } from '../../auth/data-access/auth.service';
 import { UtilsService } from '../../../shared/services/utils-service/utilsService';
 @Component({
@@ -21,49 +21,45 @@ import { UtilsService } from '../../../shared/services/utils-service/utilsServic
 export class CreateEditGroupComponent {
   protected groupName = signal<string>('');
   protected groupDescription = signal<string>('');
-  protected selectedContacts = signal<Contact[]>([])
-
   protected groupId = input<string>('') // gevuld bij editen van groep
   
-  get isEditMode(): boolean {
-    return !!this.groupId();
-  }
+  private availableContactsResource = rxResource({
+    params: () => this.groupId(),
+    defaultValue: [] as Contact[],
+    stream: () => this.storageService.getContacts()
+  })
+ 
+  private selectedContactsResource = rxResource({
+    params: () => this.groupId(),
+    defaultValue: [] as Contact[],
+    stream: ({params}) =>
+      this.storageService.getContactsByGroup(params)
+      .pipe(
+      // haal de ingelogde gebruiker eruit
+        map((contacts: Contact[]): Contact[] =>
+          contacts
+          .filter((contact: Contact) =>
+            contact.contactId !== this.authService.currentContact()?.contactId && '1'
+          )
+        ),
+      )
+  })
+  
+  protected group = rxResource({
+    params: () => this.groupId(),
+    stream: ({params}) => this.storageService.getGroup(params)
+  })
 
+  protected availableContacts = linkedSignal(() => this.availableContactsResource.value())
+  protected selectedContacts = linkedSignal(() => this.selectedContactsResource.value())
+  
   private authService = inject(AuthService)
   private utilsService = inject(UtilsService)
   private groupService = inject(GroupService)
   private storageService = inject(StorageService)
   
-  // haal groep en contacten voor deze groep op 
-  groupAndContacts = rxResource({
-    params: () => {
-      const id = this.groupId();
-      return id ? {groupId: id} : undefined
-    },
-    stream: ({params}): Observable<{group: Group, contacts: Contact[]}> => {
-      return this.storageService.getGroup(params.groupId).pipe(
-        switchMap((group: Group): Observable<{group: Group, contacts: Contact[]}> => {
-          return this.storageService.getContactsByGroup(params.groupId).pipe(
-            map((contacts: Contact[]): Contact[] => contacts.filter((contact: Contact) => contact.contactId !== this.authService.currentContact()?.contactId && '1')),
-            map((contacts: Contact[]): {group: Group, contacts: Contact[]} => {
-              return ({group, contacts});
-            })
-          );
-        })
-      )
-    }
-  })
-
-    constructor(){
-    // initialiseer group en contacten
-    effect(() => {
-      const groupAndContacts = this.groupAndContacts.value()
-      if(groupAndContacts) {
-        this.groupName.set(groupAndContacts.group.name)
-        this.groupDescription.set(groupAndContacts.group.description)
-        this.selectedContacts.set(groupAndContacts.contacts)
-      }
-    })
+    get isEditMode(): boolean {
+    return !!this.groupId();
   }
 
   async saveGroup() {
@@ -79,19 +75,40 @@ export class CreateEditGroupComponent {
         description: this.groupDescription()
       });
 
-      // voeg de aanmaker van de groep toe als member
-      const userId = this.authService.currentContact().id
+      id = newGroup.id
+
+      // 2: Aanmaker van de groep toevoeegn als lid
       this.storageService.addMembership({
         acceptedAt: now,
-        contactId: userId,
-        email: this.authService.currentContact().email,
-        groupId: addedGroup.id,
-        invitedAt: now
+        contactId: this.authService.currentContact()?.contactId ?? '1',
+        contactEmail: this.authService.currentContact()?.email ?? '',
+        groupId: id,
+        invitedAt: now,
+        inviterId: this.authService.currentContact()?.contactId ?? '',
+        status: 'accepted'
       })
-
-      this.storageService.addGroupInvitations(this.selectedContacts(), this.authService.currentContact().id, addedGroup.id)
     }
+  
+    // === Editmodus
+    // 1: update group
+    this.storageService.updateGroup(id, {
+        name: this.groupName(),
+        description: this.groupDescription()
+    })
 
+    // 2: update groepsleden 
+    this.selectedContactsResource.value()?.forEach((selectedContact: Contact) => {
+      this.storageService.addMembership({
+        acceptedAt: '',
+        contactId: selectedContact.contactId,
+        contactEmail: selectedContact.email,
+        groupId: id,
+        invitedAt: now,
+        status: 'pending',
+        inviterId: this.authService.currentContact()?.contactId ?? ''
+      })
+    })
+  
     this.closeDialog()
   }
 
