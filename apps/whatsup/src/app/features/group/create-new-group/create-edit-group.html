@@ -29,7 +29,10 @@
     <div class="flex space-between items-center">
       <label for="email-address-container">Contacten</label>
 
-      <select-list labelText="Klik om contacten te selecteren" [(selectedContacts)]="selectedContacts"></select-list>
+      <select-list labelText="Klik om contacten te selecteren"
+        [(selectedContacts)]="selectedContacts"
+        [(availableContacts)]="availableContacts">
+      </select-list>
  
     </div>
     <div class="flex justify-between gap-1">

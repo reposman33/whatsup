@@ -1,11 +1,12 @@
 <div class="flex flex-col h-[200px] w-full gap-1 mx-5">
 
+  <!-- toon beschikbare contacten -->
   <div id="availableContacts" class="flex min-h-0 h-1/2 w-full gap-2 justify-between">
     
     <div class="flex flex-col justify-center w-full">
 
       <div class="min-h-0 h-full overflow-y-auto w-full rounded-xl border-2 border-border p-2 mx-4">
-        @for(contact of availableContacts.value(); track contact.contactId) {
+        @for(contact of availableContacts(); track contact.contactId) {
           <button class="group relative rounded-xl w-full text-sm my-0.5 p-1 pl-2 hover:cursor-pointer
             bg-linear-to-b
             from-bg-gradient-start
@@ -27,6 +28,7 @@
     </div>
   </div>
 
+  <!-- toon contacten van deze groep -->
   <div class="min-h-0 h-1/2 overflow-y-auto w-full rounded-xl border-2 border-border p-3 mx-4">
     @for (contact of selectedContacts(); track contact.contactId) {
       <button class="group relative rounded-xl w-full text-sm my-0.5 p-1 pl-2 hover:cursor-pointer
