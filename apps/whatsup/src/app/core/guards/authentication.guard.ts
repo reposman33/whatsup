@@ -6,5 +6,5 @@ export const authenticationGuard: CanActivateFn = () => {
   const authService = inject(AuthService);
   const router = inject(Router);
 
-  return authService.currentContact()?.contactId ? true : router.createUrlTree(['/login'])
+  return authService.isLoggedIn() || router.createUrlTree(['/login'])
 };

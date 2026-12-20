@@ -1,5 +1,5 @@
 import { FormsModule } from '@angular/forms';
-import { ChangeDetectionStrategy, Component, computed, effect, ElementRef, inject, OnInit, signal, viewChild, ViewEncapsulation } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, ElementRef, inject, signal, viewChild, ViewEncapsulation } from '@angular/core';
 import { AuthService } from '../data-access/auth.service';
 import { Router } from '@angular/router';
 import { Button } from '../../../shared/components/button/button';
@@ -13,7 +13,7 @@ import { UtilsService } from '../../../shared/services/utils-service/utilsServic
   encapsulation: ViewEncapsulation.Emulated,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class LoginComponent implements OnInit {
+export class LoginComponent {
   private authService = inject(AuthService)
   private utilsService = inject(UtilsService)
   private router = inject(Router)
@@ -43,12 +43,6 @@ export class LoginComponent implements OnInit {
     this.email.set('')
     this.password.set('')
     this.naam.set('')
-  }
-
-  ngOnInit() {
-    if (this.authService.currentContact()) {
-      this.router.navigateByUrl('')
-    }
   }
 
   async login() {
