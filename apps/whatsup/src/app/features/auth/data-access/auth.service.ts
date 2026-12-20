@@ -1,4 +1,4 @@
-import { inject, Injectable, signal } from '@angular/core';
+import { computed, inject, Injectable, signal } from '@angular/core';
 import { Contact, RegistrationOptions } from '@models';
 import { AuthenticateService } from './auth-provider';
 import { firstValueFrom } from 'rxjs/internal/firstValueFrom';
@@ -18,6 +18,7 @@ export class AuthService {
     return c
   })
 
+  public isLoggedIn = computed(() => this.contact() !== null)
   public readonly currentContactId = computed(() => this.currentContact().contactId)
 
   async login(email: string, password: string): Promise<void> {
