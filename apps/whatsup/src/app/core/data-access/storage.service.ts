@@ -1,73 +1,43 @@
-import { inject, Injectable } from '@angular/core';
 import { Contact, Group, Membership, New, PendingGroup } from '@models';
 import { Message } from '@models';
-import { StorageProvider } from './storage-provider';
 import { Observable } from 'rxjs';
 import { DocumentData, DocumentReference } from '@angular/fire/firestore';
+import { Invitation } from '../../models/invitation.model';
 
-@Injectable({
-  providedIn: 'root',
-})
-export class StorageService {
-  private storageProvider = inject(StorageProvider)
+export abstract class StorageService {
 
-  addGroup(group: New<Group>): Promise<DocumentReference<DocumentData, DocumentData>> {
-    return this.storageProvider.addGroup(group)
-  }
+  abstract addGroup(group: New<Group>): Promise<DocumentReference<DocumentData, DocumentData>>
+
+  abstract addGroupInvitations(contacts: Contact[], fromUserId: string, groupId: string): void
+
+  abstract addMembership(membership: Membership): Promise<DocumentReference<DocumentData, DocumentData>>
+
+  abstract addMessage(message: Message): void
+
+  abstract deleteGroupMembership(groupId: string, userId: string, confirmationPrompt: string): Promise<void>
   
-  async addGroupInvitations(selectedContacts: Contact[], fromUserId: string, groupId: string) : Promise<DocumentReference<DocumentData, DocumentData>[]> {
-    return this.storageProvider.addGroupInvitations(selectedContacts, fromUserId, groupId)
-  }
+  abstract deleteMemberShipOfGroup(groupId: string, contactId: string): Promise<void>
+
+  abstract getContact(id: string): Promise<Contact | undefined>
   
-  addMembership(membership: Membership): Promise<DocumentReference<DocumentData, DocumentData>> {
-    return this.storageProvider.addMembership(membership)
-  }
+  abstract getContacts(): Observable<Contact[]>
 
-  addMessage(message: Message) {
-    this.storageProvider.addMessage(message)
-  }
-
-  deleteGroupMembership(groupId: string, userId: string, confirmationPrompt: string): Promise<void> {
-    return this.storageProvider.deleteGroupMembership(groupId, userId, confirmationPrompt);
-  }
-
-  getContact(id: string): Promise<Contact | undefined> {
-    return this.storageProvider.getContact(id);
-  }
-
-  getContacts(): Observable<Contact[]> {
-    return this.storageProvider.getContacts()
-  }
-
-  getContactsByGroup(groupId: string | undefined): Observable<Contact[]> {
-    return this.storageProvider.getContactsByGroup(groupId)
-  }
-  getGroup(groupId: string): Observable<Group>{
-    return this.storageProvider.getGroup(groupId)
-  }
-
-  getGroupsForContact(id: string): Observable<Group[]> {
-    return this.storageProvider.getGroupsForContact(id)
-  }
-
-  getMembershipsByGroupId(groupId: string): Observable<Membership[]> {
-    return this.storageProvider.getMembershipsByGroupId(groupId)
-  }
-
-  getMessagesByGroup(id: string | undefined): Observable<Message[]> {
-    return this.storageProvider.getMessagesByGroup(id)
-  }
+  abstract getContactsByGroup(groupId: string | undefined): Observable<Contact[]>
   
-  getPendingGroups(userid: string): Observable<PendingGroup[]> {
-    return this.storageProvider.getPendingGroups(userid)
-  }
+  abstract getGroup(groupId: string): Observable<Group>
 
-  updateGroup(groupId: string, group: Partial<Group>): void{
-    this.storageProvider.updateGroup(groupId, group)
-  }
+  abstract getGroups(id: string, status: string[]): Observable<{group: Group; contact: Contact; membership: Membership}[]>
 
-  updateGroupInvitation(invitationId: string, groupId: string, status: 'accept' | 'decline', userId: string): void{
-    this.storageProvider.updateGroupInvitation(invitationId, groupId, status, userId)
-  }
+  abstract getInvitation(groupId: string, contactId: string): Observable<Invitation | undefined>
+
+  abstract getMembershipsByGroupId(groupId: string): Observable<Membership[]>
+
+  abstract getMessagesByGroup(id: string | undefined): Observable<Message[]>
+
+  abstract getPendingGroups(userId: string): Observable<(PendingGroup[])>
+
+  abstract updateGroup(groupId: string, group: Partial<Group>): void
+  
+  abstract updateGroupInvitation(membershipId: string, groupId: string, status: 'accept' | 'decline', userId: string): void
 
 }

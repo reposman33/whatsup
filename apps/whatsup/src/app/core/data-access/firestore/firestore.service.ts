@@ -3,14 +3,14 @@ import { addDoc, collection, collectionData, doc, documentId, getDoc, Firestore,
 import { Contact, GroupInvitation, New, PendingGroup } from '@models';
 import { Message } from '@models';
 import { Observable, combineLatest, firstValueFrom, map, of, switchMap } from 'rxjs';
-import { StorageProvider } from '../storage-provider';
+import { StorageService } from '../storage.service';
 import { Group, Membership } from '@models';
 import { UtilsService } from '../../../shared/services/utils-service/utilsService';
 
 @Injectable({
   providedIn: 'root',
 })
-export class FirestoreService implements StorageProvider{
+export class FirestoreService implements StorageService{
 
   private firestore = inject(Firestore);
   private utilsService = inject(UtilsService);
