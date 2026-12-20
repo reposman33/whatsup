@@ -133,9 +133,10 @@ export class FirestoreService implements StorageProvider{
     if(!id) {
       return of([]) as Observable<Message[]>
     }
-    
-    return (collectionData(
-      query(collection(this.firestore, 'messages'), where("groupId", "==", id), orderBy('timeStamp', 'asc')), {idField: 'id'}) as Observable<Message[]>).pipe(
+
+    const messagesQuery = query(collection(this.firestore, 'messages'), where("groupId", "==", id), orderBy('timeStamp', 'asc'))
+
+    return (collectionData(messagesQuery, {idField: 'id'}) as Observable<Message[]>).pipe(
         switchMap((messages: Message[]): Observable<Message[]> => {
           const senderIds = [...new Set (messages.map((message: Message): string => message.sender))];
 
@@ -143,8 +144,8 @@ export class FirestoreService implements StorageProvider{
             return of([]) as Observable<Message[]>
           }
           
-          return (collectionData(
-          query(collection(this.firestore, 'contacts'), where(documentId(), "in", senderIds)), {idField: 'id'}) as Observable<Contact[]>).pipe(
+          const contactsQuery = query(collection(this.firestore, 'contacts'), where(documentId(), "in", senderIds))
+          return (collectionData(contactsQuery, {idField: 'id'}) as Observable<Contact[]>).pipe(
             map((contacts: Contact[]) => {
 
               const nameById = new Map(contacts.map((contact: Contact): [string, string] => [contact.contactId, contact.contactName]))
