@@ -1,6 +1,6 @@
 import { inject, Injectable } from '@angular/core';
 import { addDoc, collection, collectionData, doc, documentId, getDoc, Firestore, query, where, orderBy, DocumentReference, DocumentData, getDocs, docData, updateDoc, limit } from '@angular/fire/firestore';
-import { Contact, GroupInvitation, MembershipStatus, New, PendingGroup } from '@models';
+import { Contact, MembershipStatus, New } from '@models';
 import { Message } from '@models';
 import { Observable, combineLatest, firstValueFrom, map, of, switchMap } from 'rxjs';
 import { StorageService } from '../storage.service';
@@ -32,13 +32,9 @@ export class FirestoreService implements StorageService{
     await addDoc(messagesCollection, message)
   }
 
-  async deleteGroupMembership(groupId: string, userId: string, confirmationPrompt: string): Promise<void> {
-    if(!confirm(confirmationPrompt)) {
-      console.log('Gebruiker heeft deelname aan groep niet beeindigd')
-      return Promise.resolve()
-    }
-    const membershipDocQuery = query(collection(this.firestore, 'memberships'), where("groupId", "==", groupId), where("contactId", "==", userId))
-    const membershipDocs = await getDocs(membershipDocQuery)
+  async deleteMemberShipOfGroup(contactId: string, groupId: string ) {
+    const membershipQuery = query(collection(this.firestore, 'memberships'), where('contactId', '==', contactId), where('groupId', '==', groupId))
+    const membershipDocs = await getDocs(membershipQuery)
 
     if(membershipDocs.empty) {
       console.warn(`Geen membership gevonden voor groupId: ${groupId} en userId: ${userId}`)
@@ -166,11 +162,6 @@ export class FirestoreService implements StorageService{
       : undefined)
     )
   }
-
-  getMembershipsByGroupId(groupId: string): Observable<Membership[]> {
-    const membershipQuery = query(collection(this.firestore, 'memberships'), where("groupId", "==", groupId));
-    return collectionData(membershipQuery, {idField: 'id'}) as Observable<Membership[]>
-  }
   
   getMessagesByGroup(id: string | undefined): Observable<Message[]> {
     if(!id) {
@@ -199,46 +190,6 @@ export class FirestoreService implements StorageService{
               }))
             })
           )
-      })
-    )
-  }
-
-  // Haal alle groepen op waarvoor de gebruiker is uitgenodigd op
-  getPendingGroups(userid: string): Observable<PendingGroup[]> {
-    const groupInvitationsQuery = query(collection(this.firestore, 'groupInvitations'), where("toUserId", "==", userid), where("status", "==", "pending"))
-    
-    return (collectionData(groupInvitationsQuery, {idField: 'id'}) as Observable<GroupInvitation[]>)
-    .pipe(
-      switchMap((groupInvitations): Observable<PendingGroup[]> => {
-        if (groupInvitations.length === 0) {
-          return of([]);
-        }
-        
-        const invitationsByGroupId = new Map<string, GroupInvitation>(groupInvitations.map(inv => [inv.groupId, inv]))
-        const inviterIds = [...new Set(groupInvitations.map(inv => inv.fromUserId))]
-        const groupsQuery = query(collection(this.firestore,'groups'), where(documentId(), "in", groupInvitations.map(inv => inv.groupId)))
-        const contactsQuery = query(collection(this.firestore, 'contacts'), where(documentId(), "in", inviterIds))
-
-        return combineLatest([
-          collectionData(groupsQuery, {idField: 'id'}) as Observable<Group[]>,
-          collectionData(contactsQuery, {idField: 'id'}) as Observable<Contact[]>
-        ]).pipe(
-          map(([groups, contacts]): PendingGroup[] => {
-            const contactById = new Map(contacts.map(contact => [contact.contactId, contact] as const))
-            return groups.flatMap((group: Group): PendingGroup[] => {
-              const inv = invitationsByGroupId.get(group.groupId)
-
-              return inv ? [{
-                ...group,
-                createdAt: inv.createdAt,
-                invitationId: inv.id,
-                fromUserId: inv.fromUserId,
-                toUserId: inv.toUserId,
-                createdBy: contactById.get(inv.fromUserId)?.contactName ?? 'onbekend'
-              }] : []
-            })
-          })
-        )
       })
     )
   }
