@@ -21,7 +21,7 @@ export const appRoutes: Route[] = [
         outlet: 'modal'
       },
       {
-        path: 'invitation',
+        path: 'invitation/:groupId/:contactId',
         loadComponent: () => import('./shared/components/invitation-modal/invitation-modal').then(m => m.InvitationModal),
         outlet: 'modal'
       },

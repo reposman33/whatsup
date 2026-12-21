@@ -1,4 +1,4 @@
-import { Contact, Group, Membership, New, PendingGroup } from '@models';
+import { Contact, Group, Membership, MembershipStatus, New, PendingGroup } from '@models';
 import { Message } from '@models';
 import { Observable } from 'rxjs';
 import { DocumentData, DocumentReference } from '@angular/fire/firestore';
@@ -8,15 +8,11 @@ export abstract class StorageService {
 
   abstract addGroup(group: New<Group>): Promise<DocumentReference<DocumentData, DocumentData>>
 
-  abstract addGroupInvitations(contacts: Contact[], fromUserId: string, groupId: string): void
-
   abstract addMembership(membership: Membership): Promise<DocumentReference<DocumentData, DocumentData>>
 
   abstract addMessage(message: Message): void
 
-  abstract deleteGroupMembership(groupId: string, userId: string, confirmationPrompt: string): Promise<void>
-  
-  abstract deleteMemberShipOfGroup(groupId: string, contactId: string): Promise<void>
+  abstract deleteMemberShipOfGroup(contactId: string, groupId: string): Promise<void>
 
   abstract getContact(id: string): Promise<Contact | undefined>
   
@@ -38,6 +34,6 @@ export abstract class StorageService {
 
   abstract updateGroup(groupId: string, group: Partial<Group>): void
   
-  abstract updateGroupInvitation(membershipId: string, groupId: string, status: 'accept' | 'decline', userId: string): void
+  abstract updateMembership(membershipId: string, groupId: string, status: MembershipStatus, userId: string): void
 
 }
