@@ -1,11 +1,13 @@
 import { inject, Injectable } from '@angular/core';
-import { addDoc, collection, collectionData, doc, documentId, getDoc, Firestore, query, where, orderBy, DocumentReference, DocumentData, getDocs, deleteDoc, docData, updateDoc } from '@angular/fire/firestore';
-import { Contact, GroupInvitation, New, PendingGroup } from '@models';
+import { addDoc, collection, collectionData, doc, documentId, getDoc, Firestore, query, where, orderBy, DocumentReference, DocumentData, getDocs, docData, updateDoc, limit } from '@angular/fire/firestore';
+import { Contact, GroupInvitation, MembershipStatus, New, PendingGroup } from '@models';
 import { Message } from '@models';
 import { Observable, combineLatest, firstValueFrom, map, of, switchMap } from 'rxjs';
 import { StorageService } from '../storage.service';
 import { Group, Membership } from '@models';
 import { UtilsService } from '../../../shared/services/utils-service/utilsService';
+import { writeBatch } from 'firebase/firestore';
+import { Invitation } from '../../../models/invitation.model';
 
 @Injectable({
   providedIn: 'root',
@@ -18,24 +20,6 @@ export class FirestoreService implements StorageService{
   async addGroup(group: New<Group>): Promise<DocumentReference<DocumentData, DocumentData>> {
     const groupCollectionRef = collection(this.firestore, 'groups')
     return await addDoc(groupCollectionRef, group)
-  }
-
-  // voeg nieuwe 'pending' invitations toe aan collectie
-  async addGroupInvitations(contacts: Contact[], fromUserId: string, groupId: string) : Promise<DocumentReference<DocumentData, DocumentData>[]> {
-    const groupInvitationsCollectionRef = collection(this.firestore, 'groupInvitations')
-
-    return await Promise.all(contacts.map(contact => {
-      const invitation = {
-        acceptedAt: '',
-        createdAt: this.utilsService.getFormattedDateTime(new Date()),
-        fromUserId: fromUserId,
-        groupId: groupId,
-        status: 'pending',
-        toUserId: contact.contactId
-      }
-
-      return addDoc(groupInvitationsCollectionRef, invitation)
-    }))
   }
 
   addMembership(membership: Membership): Promise<DocumentReference<DocumentData, DocumentData>> {
@@ -119,8 +103,67 @@ export class FirestoreService implements StorageService{
         }
         const groupsQuery = query(collection(this.firestore, 'groups'), where(documentId(), "in", groupIds));
 
-        return collectionData(groupsQuery, {idField: 'id'}) as Observable<Group[]>
+        return combineLatest([
+          collectionData(groupsQuery, {idField: 'groupId'}) as Observable<Group[]>,
+          collectionData(contactsQuery, {idField: 'contactId'}) as Observable<Contact[]>,
+        ])
+        .pipe(
+          map(([groups, contacts]): {group: Group; contact: Contact; membership: Membership}[] => {
+            const groupsById = new Map(groups.map((group: Group) => [group.groupId,group]))
+            const contactsById = new Map(contacts.map((contact: Contact) => [contact.contactId,contact]))
+
+            return memberships.flatMap((membership: Membership): {group: Group; contact: Contact; membership: Membership}[] => {
+              const group = groupsById.get(membership.groupId)
+              const contact = contactsById.get(membership.inviterId)
+
+              return group && contact && membership? [{group, contact, membership}] : []
+              }
+            )
+          })
+        )
       })
+    )
+  }
+
+  /**
+   * @description: Haal Group, Membership en Contact data op om te vertonen in de invitationModal
+   * @param groupId id van de groep 
+   * @param contactId id van de uitgenodigde contact
+   * @return: het Membership en Group document voor deze uitnodiging
+   */
+  getInvitation(groupId: string, contactId: string): Observable<Invitation | undefined> {
+    const groupRef = doc(this.firestore, 'groups', groupId)
+    const membershipQuery = query(
+      collection(this.firestore, 'memberships'),
+      where('groupId', '==',groupId),
+      where('contactId', '==',contactId),limit(1)
+    )
+    const group$ = docData(groupRef) as Observable<Group | undefined>
+    const membershipWithInviter$ = (
+      // 1: haal het membership document op
+      collectionData(membershipQuery, {idField: 'membershipId'}) as Observable<Membership[]>)
+      .pipe(
+        map(memberships => memberships[0]),
+        switchMap((membership: Membership): Observable<{membership: Membership, contact: Contact} | undefined>  => {
+          if(!membership) {
+            return of(undefined)
+          }
+          // 2: haal het contact op a.h.v. membership.inviterId. Dit geeft degene die uitgenodigd heeft
+          const contactRef = doc(this.firestore, 'contacts', membership.inviterId)
+          return (docData(contactRef, {idField: 'contactId'}) as Observable<Contact | undefined>)
+          .pipe(
+            // 3: geef deze 2 terug
+            map(contact => (contact ? {membership,contact} : undefined))
+          )
+      })
+    )
+    // 4: ontvang de Observables die Group en {membership,contact} produceren
+    return combineLatest([group$, membershipWithInviter$])
+    .pipe(
+      map(([group, membershipWithInviter]) => group && membershipWithInviter
+      // zijn alle waarden aanwezig? Geef dan een object van het returntype in de functie signature terug
+      ? {group: group, membership: membershipWithInviter.membership, inviter: membershipWithInviter.contact} as unknown as Invitation
+      : undefined)
     )
   }
 
@@ -212,25 +255,18 @@ export class FirestoreService implements StorageService{
     await updateDoc(groupDocRef, group);
   }
 
-  async updateGroupInvitation(invitationId: string, groupId: string, status: 'accept' | 'decline', userId: string): Promise<DocumentReference<DocumentData, DocumentData> | void> {
-    const invitationDocRef = doc(this.firestore, `groupInvitations/${invitationId}`)
-    const createdAt = (await getDoc(invitationDocRef)).data()?.['createdAt']
-  
-    // verwijdeer invitationDoc uit de collectie
-    await deleteDoc(invitationDocRef)
-
-    // Bij status: accept: voeg een nieuwe membership document toe
-    if(status === 'accept') {
-      const membership = {
-        acceptedAt: this.utilsService.getFormattedDateTime(new Date()),
-        contactId: userId,
-        email: (await this.getContact(userId))?.email ?? '',
-        groupId: groupId,
-        invitedAt: createdAt
-      } as unknown as Membership
-
-      return this.addMembership(membership)
+  async updateMembership(membershipId: string, groupId: string, status: MembershipStatus, userId: string): Promise<DocumentReference<DocumentData, DocumentData> | void> {
+    const membershipDocRef = doc(this.firestore, 'memberships', membershipId)
+    
+    if(status === 'accepted') {
+      const changes = {
+        status: status,
+        acceptedAt: this.utilsService.getFormattedDateTime(new Date())
+      }
+      await updateDoc(membershipDocRef, changes)
+    } else if(status === 'declined') {
+      // verwijder invitationDoc uit de collectie
+      this.deleteMemberShipOfGroup(userId, groupId)
     }
   }
-
 }

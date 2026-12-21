@@ -4,7 +4,7 @@ import { AppConfig } from '../../../environment';
 import { firstValueFrom } from 'rxjs/internal/firstValueFrom';
 import { catchError, map, of, timeout, TimeoutError } from 'rxjs';
 import { GroupService } from '../../../features/group/group-service/group-service';
-import { Modal, PendingGroup } from '@models';
+import { Modal } from '@models';
 import { Router } from '@angular/router';
 
 interface TranslateResponse {
@@ -30,8 +30,8 @@ export class UtilsService {
   return now.slice(0, now.length-5)
   }
 
-  openModal(modal: Modal, data?: PendingGroup) {
-    this.router.navigate([{outlets: {modal: [modal]}}], {state: data})
+  openModal(modal: Modal, groupId?: string, contactId?: string) {
+    this.router.navigate([{outlets: {modal: [modal,groupId, contactId]}}])
   }
 
   async translateText(textToTranslate: string, sourceLang: string, targetLang: string): Promise<string> {  

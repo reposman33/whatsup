@@ -1,9 +1,10 @@
-import { ChangeDetectionStrategy, Component, inject, input, ViewEncapsulation } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, ViewEncapsulation } from '@angular/core';
 import { Router } from '@angular/router';
-import { PendingGroup } from '@models';
 import { AuthService } from '../../../features/auth/data-access/auth.service';
 import { StorageService } from '../../../core';
 import { Button } from '../button/button';
+import { rxResource } from '@angular/core/rxjs-interop';
+import { MembershipStatus } from '@models';
 
 @Component({
   selector: 'app-invitation-modal',
@@ -14,23 +15,48 @@ import { Button } from '../button/button';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class InvitationModal {
-  invitationData = input<PendingGroup>({} as PendingGroup);
+  contactId = input.required<string>();
+  groupId = input.required<string>();
+  
   private router = inject(Router)
   protected authService = inject(AuthService)
   protected storageService = inject(StorageService)
-  protected toUserId = inject(AuthService).currentContact()?.contactId ?? ''
+  protected toUserId = inject(AuthService).currentContact().contactId
 
-  data = this.router.currentNavigation()?.extras.state as PendingGroup
+  // haal {contact, membership, group op}
+  protected data = rxResource({
+    params: () => {
+      const contactId = this.contactId()
+      const groupId = this.groupId()
+      return groupId && contactId ? {groupId, contactId} : undefined
+    },
+    stream: ({params}) => this.storageService.getInvitation(params.groupId, params.contactId)
+  })
+
+  // maak template variabelen zodat er minder logica in de html zit
+  protected membershipId = computed(() => this.data.value()?.membership.membershipId || '')
+  protected invitedAt = computed(() => this.data.value()?.membership.invitedAt || '')
+  protected inviterName = computed(() => this.data.value()?.inviter.contactName || '')
+  protected groupName = computed(() => this.data.value()?.group.name || '')
+  protected groupDescription = computed(() => this.data.value()?.group.description || '')
 
   acceptInvitation($event: {$event: MouseEvent}) {
     $event.$event.stopPropagation();
-    this.updateGroupInvitation(this.data.invitationId, 'accept')
+    const invitation = this.data.value()
+
+    if(!invitation) return
+
+    this.updateMembership(this.membershipId(), this.groupId(), 'accepted')
     this.closeModal()
   }
   
   declineInvitation($event: {$event: MouseEvent}) {
     $event.$event.stopPropagation();
-    this.updateGroupInvitation(this.data.invitationId, 'decline')
+    const invitation = this.data.value()
+
+    if(!invitation) return
+
+    this.updateMembership(this.membershipId(), this.groupId(), 'declined')
     this.closeModal()
   }
 
@@ -38,8 +64,8 @@ export class InvitationModal {
     this.router.navigate([{outlets: {modal: null}}])
   }
 
-  updateGroupInvitation(invitationId: string, status: 'accept' | 'decline') {
-    this.storageService.updateGroupInvitation(invitationId, this.data.invitationId, status, this.authService.currentContact()?.contactId ?? '')
+  updateMembership(membershipId: string, groupId: string, status: MembershipStatus) {
+    this.storageService.updateMembership(membershipId, groupId, status, this.authService.currentContactId())
   }
 
 }

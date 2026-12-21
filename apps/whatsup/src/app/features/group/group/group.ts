@@ -45,16 +45,7 @@ export class GroupComponent {
   }
 
   showInvitationModal() {
-    const invitationData = {
-      createdBy: this.createdBy(),
-      invitationId: this.invitationId(),
-      id: this.id(),
-      description: this.description(),
-      name: this.name(),
-      createdAt: this.createdAt(),
-      fromUserId: this.fromUserId()
-    };
-    this.utilsService.openModal('invitation', invitationData as unknown as PendingGroup);
+    this.utilsService.openModal('invitation', this.groupId(), this.authService.currentContactId());
   }
 
 }
