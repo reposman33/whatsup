@@ -1,13 +1,12 @@
 import { computed, inject, Injectable, ResourceRef, signal } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
-import { Router } from '@angular/router';
-import { Message } from '@models';
-import { StorageService } from '../../../core/data-access/storage.service';
-import { AuthService } from '../../../features/auth/data-access/auth.service';
-import { Contact } from '@models';
-import { map, Observable, of } from 'rxjs';
-import { UtilsService } from '../utils-service/utilsService';
 import { HttpClient } from '@angular/common/http';
+import { Router } from '@angular/router';
+import { map, Observable, of } from 'rxjs';
+import { StorageService } from '@core';
+import { AuthService } from '@features';
+import { Contact, Message } from '@models';
+import { UtilsService } from '../utils-service/utilsService';
 
 @Injectable({
   providedIn: 'root',

@@ -1,9 +1,10 @@
-import { ChangeDetectionStrategy, Component, inject, input, model, ViewEncapsulation } from '@angular/core';
-import { StorageService } from '../../../core/data-access/storage.service';
-import { AuthService } from '../../auth/data-access/auth.service';
+import { ChangeDetectionStrategy, Component,
+  inject, input, model, ViewEncapsulation
+} from '@angular/core';
 import { Router } from '@angular/router';
-import { UtilsService } from '../../../shared/services/utils-service/utilsService';
-import { PendingGroup } from '@models';
+import { StorageService } from '@core';
+import { UtilsService } from '@services';
+import { AuthService } from '../../auth/data-access/auth.service';
 
 @Component({
   selector: 'group',

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, model, ResourceRef, ViewEncapsulation } from '@angular/core';
+import { ChangeDetectionStrategy, Component, model, ViewEncapsulation } from '@angular/core';
 import { Contact } from '@models';
 
 @Component({

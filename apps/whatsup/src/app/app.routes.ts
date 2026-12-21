@@ -1,5 +1,5 @@
 import { Route } from '@angular/router';
-import { authenticationGuard } from './core/guards/authentication.guard';
+import { authenticationGuard } from '@core';
 
 
 export const appRoutes: Route[] = [

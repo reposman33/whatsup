@@ -1,13 +1,11 @@
 import { inject, Injectable } from '@angular/core';
 import { addDoc, collection, collectionData, doc, documentId, getDoc, Firestore, query, where, orderBy, DocumentReference, DocumentData, getDocs, docData, updateDoc, limit } from '@angular/fire/firestore';
-import { Contact, MembershipStatus, New } from '@models';
-import { Message } from '@models';
-import { Observable, combineLatest, firstValueFrom, map, of, switchMap } from 'rxjs';
-import { StorageService } from '../storage.service';
-import { Group, Membership } from '@models';
-import { UtilsService } from '../../../shared/services/utils-service/utilsService';
 import { writeBatch } from 'firebase/firestore';
-import { Invitation } from '../../../models/invitation.model';
+import { Observable, combineLatest, firstValueFrom, map, of, switchMap } from 'rxjs';
+
+import { Contact, Group, Invitation, Membership, MembershipStatus, Message, New } from '@models';
+import { StorageService } from '../storage.service';
+import { UtilsService } from '@services';
 
 @Injectable({
   providedIn: 'root',

@@ -1,5 +1,7 @@
-import { ChangeDetectionStrategy, Component, inject, output, signal, ViewEncapsulation } from '@angular/core';
-import { ChatService } from '../../../shared/services/chat-service/chat.service';
+import { ChangeDetectionStrategy, Component,
+  inject, output, signal, ViewEncapsulation
+} from '@angular/core';
+import { ChatService } from '@services';
 
 @Component({
   selector: 'message-input',
