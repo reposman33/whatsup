@@ -1,8 +1,6 @@
-import { Contact, Group, Membership, MembershipStatus, New } from '@models';
-import { Message } from '@models';
-import { Observable } from 'rxjs';
 import { DocumentData, DocumentReference } from '@angular/fire/firestore';
-import { Invitation } from '../../models/invitation.model';
+import { Observable } from 'rxjs';
+import { Contact, Group, Invitation, Membership, MembershipStatus, Message, New } from '@models';
 
 export abstract class StorageService {
 

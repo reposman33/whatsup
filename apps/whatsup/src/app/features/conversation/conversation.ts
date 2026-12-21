@@ -1,6 +1,9 @@
-import { afterRenderEffect, ChangeDetectionStrategy, Component, ElementRef, inject, viewChild, ViewEncapsulation } from '@angular/core';
-import { ChatService } from '../../shared/services/chat-service/chat.service';
+import { afterRenderEffect, ChangeDetectionStrategy,
+  Component, ElementRef, inject, viewChild,
+  ViewEncapsulation
+} from '@angular/core';
 import { ChatComponent } from '../chat/chat/chat';
+import { ChatService } from '@services';
 
 @Component({
   selector: 'app-conversation',

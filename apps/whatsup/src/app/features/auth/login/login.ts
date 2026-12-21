@@ -1,9 +1,14 @@
+import { ChangeDetectionStrategy,
+  Component, computed,
+  effect, ElementRef,
+  inject, signal,
+  viewChild, ViewEncapsulation
+} from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { ChangeDetectionStrategy, Component, computed, effect, ElementRef, inject, signal, viewChild, ViewEncapsulation } from '@angular/core';
-import { AuthService } from '../data-access/auth.service';
 import { Router } from '@angular/router';
-import { Button } from '../../../shared/components/button/button';
-import { UtilsService } from '../../../shared/services/utils-service/utilsService';
+import { UtilsService } from '@services';
+import { Button } from '@sharedComponents';
+import { AuthService } from '../data-access/auth.service';
 
 @Component({
   selector: 'login',

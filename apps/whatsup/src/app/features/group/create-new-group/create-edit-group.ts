@@ -1,12 +1,15 @@
-import { ChangeDetectionStrategy, Component, inject, input, linkedSignal, signal, ViewEncapsulation } from '@angular/core';
-import { StorageService } from '../../../core';
-import { GroupService } from '../group-service/group-service';
-import { Contact } from '@models';
-import { SelectList } from './select-list/select-list';
+import { ChangeDetectionStrategy, Component,
+  inject, input, linkedSignal, signal,
+  ViewEncapsulation
+} from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
-import { map } from 'rxjs';
+import { map, Observable, tap } from 'rxjs';
+import { StorageService } from '@core';
+import { Contact, Group } from '@models';
+import { UtilsService } from '@services';
+import { GroupService } from '../group-service/group-service';
+import { SelectList } from './select-list/select-list';
 import { AuthService } from '../../auth/data-access/auth.service';
-import { UtilsService } from '../../../shared/services/utils-service/utilsService';
 @Component({
   selector: 'app-create-new-group',
   imports: [ SelectList ],

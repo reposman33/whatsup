@@ -13,6 +13,10 @@
     "module": "preserve",
     "paths": {
       "@models": ["./src/app/models"],
+      "@services": ["./src/app/shared/services"],
+      "@features": ["./src/app/features"],
+      "@core": ["./src/app/core"],
+      "@sharedComponents": ["./src/app/shared/components"],
     }
   },
   "angularCompilerOptions": {

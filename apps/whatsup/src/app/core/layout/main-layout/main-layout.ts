@@ -1,19 +1,19 @@
 import { ChangeDetectionStrategy, Component, inject, ViewEncapsulation } from '@angular/core';
-import { ContactComponent } from '../../../features/contact/contact';
-import { AuthService } from '../../../features/auth/data-access/auth.service';
-import { MessageInputComponent } from '../../../features/chat/message-input/message-input';
 import { rxResource } from '@angular/core/rxjs-interop';
-import { Observable } from 'rxjs';
-import { HeaderComponent } from '../header/header';
-import { Group, PendingGroup } from '@models';
 import { Router, RouterModule } from "@angular/router";
-import { GroupService } from '../../../features/group/group-service/group-service';
-import { StorageService } from '../../data-access/storage.service';
-import { GroupComponent } from '../../../features/group/group/group';
-import { ChatService } from '../../../shared/services/chat-service/chat.service';
-import { ConversationComponent } from '../../../features/conversation/conversation';
-import { UtilsService } from '../../../shared/services/utils-service/utilsService';
+import { Observable } from 'rxjs';
 
+import { AuthService,
+  ContactComponent,
+  ConversationComponent,
+  GroupComponent,
+  GroupService,
+  MessageInputComponent
+} from '@features';
+import { Contact, Group, Membership } from '@models';
+import { ChatService, UtilsService } from '@services';
+import { HeaderComponent } from '../header/header';
+import { StorageService } from './../../data-access/storage.service';
 @Component({
   selector: 'main-layout',
   imports: [ContactComponent, ConversationComponent, GroupComponent, HeaderComponent, MessageInputComponent, RouterModule],

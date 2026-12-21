@@ -1,8 +1,9 @@
-import { ChangeDetectionStrategy, Component, inject, input, ViewEncapsulation } from '@angular/core';
-import { Message } from '@models';
-import { AuthService } from '../../../features/auth/data-access/auth.service';
-import { UtilsService } from '../../../shared/services/utils-service/utilsService';
 import { DatePipe } from '@angular/common';
+import { ChangeDetectionStrategy, Component,
+  inject, input, ViewEncapsulation } from '@angular/core';
+import { Message } from '@models';
+import { UtilsService } from '@services';
+import { AuthService } from '../../auth/data-access/auth.service';
 
 @Component({
   selector: 'chat',

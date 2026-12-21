@@ -2,6 +2,7 @@ export * from './addGroupResult.model';
 export * from './contact.model';
 export * from './group.model';
 export * from './groupInvitation.model';
+export * from './invitation.model';
 export * from './membership.model';
 export * from './message.model';
 export * from './modal.model';

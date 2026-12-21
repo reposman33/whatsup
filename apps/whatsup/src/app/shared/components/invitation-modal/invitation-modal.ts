@@ -1,10 +1,12 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, ViewEncapsulation } from '@angular/core';
+import { ChangeDetectionStrategy, Component,
+  computed, inject, input, ViewEncapsulation
+} from '@angular/core';
 import { Router } from '@angular/router';
-import { AuthService } from '../../../features/auth/data-access/auth.service';
-import { StorageService } from '../../../core';
-import { Button } from '../button/button';
 import { rxResource } from '@angular/core/rxjs-interop';
+import { StorageService } from '@core';
+import { AuthService } from '@features';
 import { MembershipStatus } from '@models';
+import { Button } from '../button/button';
 
 @Component({
   selector: 'app-invitation-modal',

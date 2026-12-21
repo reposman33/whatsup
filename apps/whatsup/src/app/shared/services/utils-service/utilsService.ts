@@ -1,11 +1,12 @@
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import { AppConfig } from '../../../environment';
-import { firstValueFrom } from 'rxjs/internal/firstValueFrom';
-import { catchError, map, of, timeout, TimeoutError } from 'rxjs';
-import { GroupService } from '../../../features/group/group-service/group-service';
-import { Modal } from '@models';
 import { Router } from '@angular/router';
+import { catchError, firstValueFrom, map,
+  of, timeout, TimeoutError
+} from 'rxjs';
+import { Modal } from '@models';
+import { AppConfig } from '../../../environment';
+import { GroupService } from '../../../features/group/group-service/group-service';
 
 interface TranslateResponse {
   responseData: {translatedText: string}
