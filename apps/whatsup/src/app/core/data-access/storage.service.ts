@@ -1,4 +1,4 @@
-import { Contact, Group, Membership, MembershipStatus, New, PendingGroup } from '@models';
+import { Contact, Group, Membership, MembershipStatus, New } from '@models';
 import { Message } from '@models';
 import { Observable } from 'rxjs';
 import { DocumentData, DocumentReference } from '@angular/fire/firestore';
@@ -26,11 +26,7 @@ export abstract class StorageService {
 
   abstract getInvitation(groupId: string, contactId: string): Observable<Invitation | undefined>
 
-  abstract getMembershipsByGroupId(groupId: string): Observable<Membership[]>
-
   abstract getMessagesByGroup(id: string | undefined): Observable<Message[]>
-
-  abstract getPendingGroups(userId: string): Observable<(PendingGroup[])>
 
   abstract updateGroup(groupId: string, group: Partial<Group>): void
   
