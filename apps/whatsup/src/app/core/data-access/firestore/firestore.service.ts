@@ -194,6 +194,14 @@ export class FirestoreService implements StorageService{
     )
   }
 
+  getPendingContactsForGroup(groupId: string): Observable<Set<string>> {
+    const pendingMembershipsQuery = query(collection(this.firestore,'memberships'),where('groupId','==', groupId),where('status', '==', 'pending'))
+    return collectionData(pendingMembershipsQuery)
+    .pipe(
+      map(memberships => new Set(memberships.map(m => m['contactId'] as string)))
+    )
+  }
+
   async getUserIdByEmailAddress(email:string): Promise<string | undefined> {
     const q = query(collection(this.firestore,'contacts'), where('email','==',email))
     const contacts = await firstValueFrom(collectionData(q, {idField: 'id'}))

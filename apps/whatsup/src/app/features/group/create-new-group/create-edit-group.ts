@@ -58,6 +58,11 @@ export class CreateEditGroupComponent {
     defaultValue: {name:'', description: ''} as Group,
     stream: ({params}) => this.storageService.getGroup(params)
   })
+
+  private pendingIdsResource = rxResource({
+    params: () => this.groupId(),
+    stream: ({params}) => this.storageService.getPendingContactsForGroup(params)
+  })
   
   // writeable signals maken voor in de html
   protected availableContacts = linkedSignal(() => {
@@ -70,6 +75,7 @@ export class CreateEditGroupComponent {
   
   protected group = linkedSignal(() => this.groupResource.value())
   protected selectedContacts = linkedSignal(() => this.selectedContactsResource.value())
+  protected pendingIds = linkedSignal(() => this.pendingIdsResource.value())
 
   protected closeDialog(){
     this.groupService.closeNewGroupDialog()

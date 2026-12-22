@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, model, ViewEncapsulation } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input, model, ViewEncapsulation } from '@angular/core';
 import { Contact } from '@models';
 
 @Component({
@@ -12,6 +12,7 @@ import { Contact } from '@models';
 export class SelectList {
   availableContacts = model<Contact[]>([])
   selectedContacts = model<Contact[]>([])
+  pendingIds = input<Set<string>>()
 
   protected selectContact(contact: Contact) {
     this.availableContacts.update((contacts: Contact[]) => contacts.filter((c: Contact) => c !==  contact))

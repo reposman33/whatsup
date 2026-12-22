@@ -30,6 +30,7 @@
       <label for="email-address-container">Contacten</label>
 
       <select-list labelText="Klik om contacten te selecteren"
+        [pendingIds]="pendingIds()"
         [(selectedContacts)]="selectedContacts"
         [(availableContacts)]="availableContacts">
       </select-list>
