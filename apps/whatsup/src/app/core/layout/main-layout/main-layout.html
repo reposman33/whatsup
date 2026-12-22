@@ -8,11 +8,12 @@
         <div class="flex flex-row w-4/5 shrink-0 relative z-10">
           @for(group of groups.value(); track group.group) {
             <group
-              [groupId]="group.group.groupId"
               [createdAt]="group.membership.invitedAt"
               [createdBy]="group.membership.invitedAt"
+              [creatorId]="group.group.creatorId"
               [description]="group.group.description"
               [fromUserId]="group.contact.contactName"
+              [groupId]="group.group.groupId"
               [name]="group.group.name"
               [status]="group.membership.status"
               [(selectedGroupId)]="chatService.selectedGroupId">

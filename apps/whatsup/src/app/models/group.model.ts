@@ -1,7 +1,8 @@
 export type Group = {
-  groupId: string;
   createdAt: string;
+  creatorId: string;
   description: string;
+  groupId: string;
   name: string;
 }
 
