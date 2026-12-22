@@ -32,7 +32,16 @@ export class UtilsService {
   }
 
   openModal(modal: Modal, groupId?: string, contactId?: string) {
-    this.router.navigate([{outlets: {modal: [modal,groupId, contactId]}}])
+    if(groupId && contactId) {
+      // open modal groupInvitation
+      this.router.navigate([{outlets: {modal: [modal, groupId, contactId]}}])
+    } else if(groupId){
+      // open modal editGroup
+      this.router.navigate([{outlets: {modal: [modal, groupId]}}])
+    } else {
+      // open modal new group
+      this.router.navigate([{outlets: {modal: [modal]}}])
+    }
   }
 
   async translateText(textToTranslate: string, sourceLang: string, targetLang: string): Promise<string> {  
