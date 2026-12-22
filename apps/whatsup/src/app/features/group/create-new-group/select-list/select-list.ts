@@ -10,22 +10,17 @@ import { Contact } from '@models';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SelectList {
-  selectedContacts = model<Contact[]>([])
   availableContacts = model<Contact[]>([])
+  selectedContacts = model<Contact[]>([])
 
-  toggleContact(contact: Contact) {
-    if(this.availableContacts().includes(contact)) {
-      // contact verwijderen uit beschikbare availableContacts
-      this.availableContacts.update((availableContacts): Contact[] => availableContacts?.filter(c => c.contactId !== contact.contactId) ??
-       [])
-      // contact toevoegen aan selectedContacts
-      this.selectedContacts.update((selectedContacts): Contact[] => [...selectedContacts, contact]);
-    } else if(this.selectedContacts()?.includes(contact)) {
-      // contact toevoegen aan beschikbare contacten
-      this.availableContacts.update((availableContacts): Contact[] => [...(availableContacts ?? []), contact].sort(this.sortContactsByNameAsc));
-      // contact verwijderen uit selectedContacts
-      this.selectedContacts.update((selectedContacts): Contact[] => selectedContacts.filter(c => c.contactId !== contact.contactId))
-    }
+  protected selectContact(contact: Contact) {
+    this.availableContacts.update((contacts: Contact[]) => contacts.filter((c: Contact) => c !==  contact))
+    this.selectedContacts.update((contacts: Contact[])=> [...contacts, contact])
+  }
+  
+  protected unSelectContact(contact: Contact) {
+    this.selectedContacts.update((contacts: Contact[]) => contacts.filter((c: Contact) => c !==  contact))
+    this.availableContacts.update((contacts: Contact[])=> [...contacts, contact])
   }
 
   private sortContactsByNameAsc(a: Contact, b: Contact): 1 | -1 | 0 {

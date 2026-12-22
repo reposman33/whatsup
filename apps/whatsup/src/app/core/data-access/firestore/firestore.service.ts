@@ -35,11 +35,11 @@ export class FirestoreService implements StorageService{
     const membershipDocs = await getDocs(membershipQuery)
 
     if(membershipDocs.empty) {
-      console.warn(`Geen membership gevonden voor groupId: ${groupId} en userId: ${userId}`)
-      throw new Error(`Geen membership gevonden voor groupId: ${groupId} en userId: ${userId}`)
+      throw new Error(`Geen membership gevonden voorcontact met id: ${contactId}`)
     }
-    
-    await deleteDoc(membershipDocs.docs[0].ref)
+    const batch = writeBatch(this.firestore)
+    membershipDocs.docs.forEach(doc => batch.delete(doc.ref))
+    await batch.commit()
   }
 
   async getContact(id: string): Promise<Contact | undefined> {
@@ -54,21 +54,21 @@ export class FirestoreService implements StorageService{
 
   getContacts(): Observable<Contact[]> {
     const contactsRef = collection(this.firestore, 'contacts');
-    return collectionData(contactsRef, { idField: 'id' }) as Observable<Contact[]>;    
+    return collectionData(contactsRef, { idField: 'contactId' }) as Observable<Contact[]>;    
   }
 
   getContactsByGroup(groupId: string | undefined): Observable<Contact[]> {
     if (!groupId) {
       return of([]) as Observable<Contact[]>;
     }
-    return (collectionData(query(collection(this.firestore, 'memberships'), where("groupId", "==", groupId)), {idField: 'contactId'}) as Observable<Membership[]>).pipe(
+    return (collectionData(query(collection(this.firestore, 'memberships'), where("groupId", "==", groupId)), {idField: 'id'}) as Observable<Membership[]>)
+    .pipe(
       switchMap((memberships: Membership[]): Observable<Contact[]> => {
         const userIds = memberships.map( (membership: Membership): string => membership.contactId);
         
         if(userIds.length === 0) {
           return of([]) as Observable<Contact[]>
         }
-
         return collectionData(
           query(collection(this.firestore, 'contacts'), where(documentId(), "in", userIds)), {idField: 'contactId'}) as Observable<Contact[]>
       })
@@ -80,21 +80,23 @@ export class FirestoreService implements StorageService{
     return docData(groupDocRef) as Observable<Group>;
   }
 
-  getGroups(): Observable<Group[]> {
-    const groupsRef = collection(this.firestore, 'groups');
-    return collectionData(groupsRef, { idField: 'id' }) as Observable<Group[]>;    
-  }
+  getGroups(userId: string, status: string[]): Observable<{group: Group; contact: Contact; membership: Membership}[]> {
+    const membershipQuery = query(collection(this.firestore, 'memberships'),
+      where("contactId","==",userId),
+      where("status", "in", status)
+    );
 
-  getGroupsForContact(id: string): Observable<Group[]> {
-    const membershipQuery = query(collection(this.firestore, 'memberships'), where("contactId","==",id));
+    return (collectionData(membershipQuery, {idField: 'membershipId'}) as Observable<Membership[]>)
+    .pipe(
+      switchMap((memberships: Membership[]): Observable<{group: Group; contact: Contact; membership: Membership}[]> => {
 
-    return (collectionData(membershipQuery, {idField: 'id'}) as Observable<Membership[]>).pipe(
-      switchMap((memberships: Membership[]): Observable<Group[]> => {
         const groupIds = memberships.map( (membership: Membership): string => membership.groupId);
+        const inviterIds = memberships.map( (membership: Membership): string => membership.inviterId);
 
         if(groupIds.length === 0) {
-          return of([]) as Observable<Group[]>
+          return of([]) as Observable<{group: Group; contact: Contact; membership: Membership}[]>
         }
+        const contactsQuery = query(collection(this.firestore,'contacts'), where(documentId(), "in", inviterIds))
         const groupsQuery = query(collection(this.firestore, 'groups'), where(documentId(), "in", groupIds));
 
         return combineLatest([

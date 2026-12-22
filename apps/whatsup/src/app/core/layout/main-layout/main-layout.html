@@ -2,39 +2,38 @@
   <header></header>
   <div class="flex h-9/12 w-full">
     <aside class="flex flex-col justify-start items-center w-1/5 bg-paper rounded-lg p-3 mr-3 gap-3 overflow-y-auto">
-      
-      @if(pendingGroups.error()) {
-        <p class="bg-red-500">Fout bij ophalen pending Groepen: {{pendingGroups.error()}}</p>
+      @if(groups.error()) {
+        <p class="bg-red-500">Fout bij ophalen pending Groepen: {{groups.error()}}</p>
       } @else {
-        @for(pendingGroup of pendingGroups.value(); track pendingGroup.id) {
-          <group
-            [id]="pendingGroup.id"
-            [createdAt]="pendingGroup.createdAt"
-            [createdBy]="pendingGroup.createdBy"
-            [description]="pendingGroup.description"
-            [fromUserId]="pendingGroup.fromUserId"
-            [invitationId]="pendingGroup.invitationId"
-            [name]="pendingGroup.name"
-            [status]="'pending'"
-            [toUserId]="pendingGroup.toUserId"
-            [(selectedGroupId)]="chatService.selectedGroupId">
-          </group>
-        }
+        <div class="flex flex-row w-4/5 shrink-0 relative z-10">
+          @for(group of groups.value(); track group.group) {
+            <group
+              [groupId]="group.group.groupId"
+              [createdAt]="group.membership.invitedAt"
+              [createdBy]="group.membership.invitedAt"
+              [description]="group.group.description"
+              [fromUserId]="group.contact.contactName"
+              [name]="group.group.name"
+              [status]="group.membership.status"
+              [(selectedGroupId)]="chatService.selectedGroupId">
+            </group>
+
+            @if(chatService.contacts.isLoading()) {
+              <p>Contacts laden...</p>
+            } @else if(chatService.contacts.error()){
+              <p class="bg-red-500">Fout bij ophalen contacten: {{chatService.contacts.error()}}</p>
+            } @else {
+              @for(contact of chatService.contacts.value(); track contact.contactId) {
+                <contact
+                  [naam]="contact.contactName"
+                  [contactId]="contact.contactId">
+                </contact>
+              }
+            }
+          }
+        </div>
       }
         
-      @if(groups.error()) {
-        <p class="bg-red-500">Fout bij ophalen groepen: {{groups.error()}}</p>
-      } @else {
-        @for(group of groups.value(); track group.id) {
-          <group
-            [id]="group.id || ''"
-            [description]="group.description"
-            [name]="group.name"
-            [(selectedGroupId)]="chatService.selectedGroupId">
-          </group>
-        }
-      }
-
       <button
         class="self-end mt-auto w-1/3 border-2 rounded-full bg-dusk border-gray-200 hover:cursor-pointer hover:bg-dusk-light"
         (click)="addNewGroup()" >
@@ -43,24 +42,8 @@
           alt="nieuwe groep toevoegen"
           tabindex="0">
       </button>
-
     </aside>
-    <aside
-      class="flex flex-col justify-start items-center w-1/5 bg-red-50 rounded-lg p-3 mr-3 gap-3">
-
-      @if(chatService.contacts.isLoading()) {
-        <p>Contacts laden...</p>
-      } @else if(chatService.contacts.error()){
-        <p class="bg-red-500">Fout bij ophalen contacten: {{chatService.contacts.error()}}</p>
-      } @else {
-        @for(contact of chatService.contacts.value(); track contact.id) {
-          <contact
-            [naam]="contact.name"
-            [contactId]="contact.id!"></contact>
-        }
-      }
-
-    </aside>
+ 
     <main class="flex flex-col min-h-0 bg-blue-50 w-full h-full p-4">
 
       <app-conversation></app-conversation>
@@ -74,12 +57,6 @@
         (keyup)="closeModal($event)"
         tabindex="0">
 
-        <!-- hier wordt een dialog vertoond met een uitnodiging voor een groep te accepteren  -->
-         <!-- @if() {
-          
-         } -->
-
-      <!--  deze router-outlet is voor de modal die de CreateEditGroupComponent vertoont -->
       <router-outlet name="modal" 
           (activate)="groupService.addingNewGroup.set(true)" 
           (deactivate)="groupService.addingNewGroup.set(false)">
