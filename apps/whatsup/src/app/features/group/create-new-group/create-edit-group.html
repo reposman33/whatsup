@@ -10,8 +10,8 @@
         id="group-name"
         placeholder="Hoe heet de groep?"
         class="w-4/5 rounded-xl border-2 border-border p-3 mx-5"
-        (input)="groupName.set($event.target.value)"
-        [value]="groupName()"/>
+        (input)="updateGroup('name',$event)"
+        [value]="group().name"/>
     </div>
     
     <div class="flex space-between items-center">
@@ -22,8 +22,8 @@
         rows="2"
         placeholder="Waarvoor is de groep?"
         class="group-description w-4/5 rounded-xl border-2 border-border overflow-y-auto p-3 m-5"
-        (input)="groupDescription.set($any($event.target).value)"
-        [value]="groupDescription()"></textarea>
+        (input)="updateGroup('description',$event)"
+        [value]="group().description"></textarea>
     </div>
     
     <div class="flex space-between items-center">
@@ -47,5 +47,6 @@
       </button>
 
     </div>
+    
   </div>
 </div>

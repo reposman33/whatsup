@@ -31,15 +31,9 @@ export class MainLayoutComponent  {
   protected utilsService = inject(UtilsService)
 
   protected groups = rxResource({
-    stream: (): Observable<Group[]> => 
-      this.storageService.getGroupsForContact(this.authService.currentContact()?.id || '')
+    stream: (): Observable<{group: Group; contact: Contact; membership: Membership}[]> => 
+      this.storageService.getGroups(this.authService.currentContactId(),['accepted','pending'])
   });
-
-  protected pendingGroups = rxResource({
-    stream: (): Observable<PendingGroup[]> => 
-      this.storageService.getPendingGroups(this.authService.currentContact()?.id || '1')
-  });
-  
 
   protected addNewGroup(){
     this.groupService.addingNewGroup.set(true)
