@@ -42,6 +42,7 @@ export class FireBaseAuthService {
       if (contact) {
         contact.lastSigninTime = userCredential.user.metadata.lastSignInTime;
         contact.contactId = userCredential.user.uid;
+        this.firestoreService.updateContact(userCredential.user.uid, {lastSigninTime: userCredential.user.metadata.lastSignInTime})
       }
       return contact;
     })

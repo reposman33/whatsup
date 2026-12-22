@@ -201,6 +201,11 @@ export class FirestoreService implements StorageService{
     return contacts[0]?.id
   }
 
+  async updateContact(contactId: string, contact: Partial<Contact>): Promise<void> {
+    const contactDocRef = doc(this.firestore, `contacts/${contactId}`);
+    await updateDoc(contactDocRef, contact);
+  }
+
   async updateGroup(groupId: string, group: Partial<Group>): Promise<void> {
     const groupDocRef = doc(this.firestore, `groups/${groupId}`);
     await updateDoc(groupDocRef, group);

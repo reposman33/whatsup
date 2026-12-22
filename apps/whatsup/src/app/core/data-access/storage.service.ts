@@ -26,6 +26,8 @@ export abstract class StorageService {
 
   abstract getMessagesByGroup(id: string | undefined): Observable<Message[]>
 
+  abstract updateContact(contactId: string, contact: Partial<Contact>): void
+
   abstract updateGroup(groupId: string, group: Partial<Group>): void
   
   abstract updateMembership(membershipId: string, groupId: string, status: MembershipStatus, userId: string): void
