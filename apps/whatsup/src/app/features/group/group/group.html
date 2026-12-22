@@ -21,12 +21,16 @@
           aria-label="Verwijder deze groep"
           class="hover:scale-110 hover:text-action-primary-hover transition-all."
           title="Verwijder deze groep"
-          (click)="deleteGroupMembership({$event: $event, groupId: groupId()})">&#x1F5D1;</button>
-      <button
-        aria-label="Bewerk deze groep"
-        class="hover:scale-110 hover:text-action-primary-hover transition-all."
-        title="Bewerk deze groep"
-        (click)="onEditGroup({$event: $event, groupId: groupId()})">&#x270E;</button>
+          (click)="deleteGroupMembership({$event: $event, groupId: groupId()})">&#x1F5D1;
+        </button>
+      @if(currentContactId === creatorId()) {
+        <button
+          aria-label="Bewerk deze groep"
+          class="hover:scale-110 hover:text-action-primary-hover transition-all."
+          title="Bewerk deze groep"
+          (click)="onEditGroup({$event: $event, groupId: groupId()})">&#x270E;
+        </button>
+      }      
     </div>
   }
 </div>

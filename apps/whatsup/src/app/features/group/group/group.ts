@@ -18,6 +18,7 @@ export class GroupComponent {
   groupId = input<string>('');
   createdAt = input<string>('');
   createdBy = input<string>('')
+  creatorId = input<string>('')
   description = input<string>('')
   fromUserId = input<string>('')
   name = input<string>('');
@@ -28,6 +29,8 @@ export class GroupComponent {
   protected router = inject(Router)
   protected storageService = inject(StorageService)
   protected utilsService = inject(UtilsService)
+
+  protected currentContactId = this.authService.currentContactId()
 
   private deletePrompt = "Wil je echt je deelname aan deze groep beeindigen? Je zult dan geen berichten meer ontvangen van deze groep en je deelname wordt verwijderd."
     

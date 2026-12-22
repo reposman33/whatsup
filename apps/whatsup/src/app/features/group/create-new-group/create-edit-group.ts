@@ -96,7 +96,12 @@ export class CreateEditGroupComponent {
       return id
     }
 
-    const {id} = await this.storageService.addGroup({createdAt: now, description: this.group().description, name: this.group().name})
+    const {id} = await this.storageService.addGroup({
+      createdAt: now,
+      creatorId: this.authService.currentContactId(),
+      description: this.group().description,
+      name: this.group().name
+    })
     const creator = {
       contactId: this.authService.currentContactId(),
       email: this.authService.currentContact().email
@@ -128,14 +133,14 @@ export class CreateEditGroupComponent {
     now: string,
     status: MembershipStatus)
     {
-        const creator = {
-        membershipId: '',
+      const creator = {
         acceptedAt: status === 'accepted' ? now : '',
-        contactId: contactId, // id van degene die uitgenodigd is
         contactEmail: email,
+        contactId: contactId, // id van degene die uitgenodigd is
         groupId: groupId,
         invitedAt: now,
         inviterId: this.authService.currentContactId(), // id van degene die uitnodigt
+        membershipId: '',
         status: status
       }
       this.storageService.addMembership(creator)
