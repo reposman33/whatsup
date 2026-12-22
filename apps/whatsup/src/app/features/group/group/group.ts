@@ -42,7 +42,7 @@ export class GroupComponent {
 
   onEditGroup($event: {$event: MouseEvent, groupId: string}) {
     $event.$event.stopPropagation();
-    this.router.navigate([{ outlets: { modal: ['editgroup', $event.groupId] } }])
+    this.utilsService.openModal('editgroup', $event.groupId)
   }
 
   onSelectGroup(groupId: string) {
