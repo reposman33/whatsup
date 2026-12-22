@@ -25,6 +25,8 @@ export abstract class StorageService {
   abstract getInvitation(groupId: string, contactId: string): Observable<Invitation | undefined>
 
   abstract getMessagesByGroup(id: string | undefined): Observable<Message[]>
+  
+  abstract getPendingContactsForGroup(groupId: string): Observable<Set<string>>
 
   abstract updateContact(contactId: string, contact: Partial<Contact>): void
 
