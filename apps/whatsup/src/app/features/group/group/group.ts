@@ -5,6 +5,8 @@ import { Router } from '@angular/router';
 import { StorageService } from '@core';
 import { UtilsService } from '@services';
 import { AuthService } from '../../auth/data-access/auth.service';
+import { rxResource } from '@angular/core/rxjs-interop';
+import { Contact } from '@models';
 
 @Component({
   selector: 'group',
@@ -33,14 +35,34 @@ export class GroupComponent {
   protected currentContactId = this.authService.currentContactId()
 
   private deletePrompt = "Wil je echt je deelname aan deze groep beeindigen? Je zult dan geen berichten meer ontvangen van deze groep en je deelname wordt verwijderd."
-    
-  deleteGroupMembership($event: {$event: MouseEvent, groupId: string}) {
-    $event.$event.stopPropagation();
+  private groepNietLeegPrompt = "Je kunt je deelname aan deze groep niet beeindigen omdat er nog andere contacten lid van zijn."
+  private verwijderGroepPrompt = "Je bent de laatste deelnemer van deze groep. Wanneer je je lidmaatschap beeindigt wordt ook de groep verwijderd. Wil je dat?"
+  private  contactsOfGroup = rxResource({
+    defaultValue: [] as Contact[],
+    stream: () => this.storageService.getContactsByGroup(this.groupId())
+  })
 
-    if(!confirm(this.deletePrompt)) {
-      return Promise.resolve()
+  async deleteGroupMembership($event: {$event: MouseEvent, groupId: string}) {
+    $event.$event.stopPropagation();
+      
+    if(this.creatorId() === this.currentContactId) {
+      if( this.contactsOfGroup.value().length > 1 ) {
+        // er zijn nog leden van de groep 
+        confirm(this.groepNietLeegPrompt)
+        return Promise.resolve()
+      } else if( this.creatorId() === this.currentContactId && this.contactsOfGroup.value().length == 1 ) {
+        // de eigenaar is de laatste 
+        if(confirm(this.verwijderGroepPrompt)) {
+          this.storageService.deleteGroup(this.groupId())
+          return this.storageService.deleteMemberShipOfGroup(this.authService.currentContactId(), $event.groupId)
+        }
+      }
+    } else {
+      if(confirm(this.deletePrompt)) {
+        return this.storageService.deleteMemberShipOfGroup(this.authService.currentContactId(), $event.groupId)
+      }
     }
-    return this.storageService.deleteMemberShipOfGroup(this.authService.currentContactId(), $event.groupId)
+
   }
 
   onEditGroup($event: {$event: MouseEvent, groupId: string}) {

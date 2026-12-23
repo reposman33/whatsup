@@ -10,6 +10,8 @@ export abstract class StorageService {
 
   abstract addMessage(message: Message): void
 
+  abstract deleteGroup(groupId: string): Promise<void>
+  
   abstract deleteMemberShipOfGroup(contactId: string, groupId: string): Promise<void>
 
   abstract getContact(id: string): Promise<Contact | undefined>

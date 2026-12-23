@@ -1,6 +1,5 @@
 import { computed, inject, Injectable, ResourceRef, signal } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
-import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { map, Observable, of } from 'rxjs';
 import { StorageService } from '@core';
@@ -16,7 +15,6 @@ export class ChatService {
   private authService = inject(AuthService)
   private utilsService = inject(UtilsService)
   private router = inject(Router)
-  private http = inject(HttpClient)
 
   public conversation = signal<Message[]>([])
   public selectedGroupId = signal<string | undefined>(undefined)
@@ -39,12 +37,11 @@ export class ChatService {
 }  })
 
   public contacts: ResourceRef<Contact[] | undefined> = rxResource({
-    params: () => (
-      {selectedGroupId: this.selectedGroupId()}
-    ),
-    stream: ({ params }): Observable<Contact[]> => params.selectedGroupId
+    params: () => ({selectedGroupId: this.selectedGroupId()}),
+    stream: ({ params }): Observable<Contact[]> =>
+      params.selectedGroupId
     ? this.storageService.getContactsByGroup(params.selectedGroupId).pipe(
-      // niet mezelf tonen als lid van deze groep...
+      // filter ingelogde gebruiker uit lijst met contacten
       map(contacts => contacts.filter(contact => contact.contactId !== this.authService.currentContactId()))
     )
     : of([]) as Observable<Contact[]>

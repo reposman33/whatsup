@@ -32,7 +32,6 @@ export class CreateEditGroupComponent {
 
   //  data ophalen
   private availableContactsResource = rxResource({
-    params: () => this.groupId(),
     defaultValue: [] as Contact[],
     stream: () => this.storageService.getContacts()
   })
@@ -122,7 +121,7 @@ export class CreateEditGroupComponent {
     .filter((contactId: string) => !selectedContactIds.has(contactId))
 
     await Promise.all([
-      ...contactsToAdd.map(c => this.addMembership(this.groupId(), c, now, 'pending')),
+      ...contactsToAdd.map(c => this.addMembership(groupid, c, now, 'pending')),
       ...contactsToDelete.map(id => this.storageService.deleteMemberShipOfGroup(id, groupid))
     ])
   }

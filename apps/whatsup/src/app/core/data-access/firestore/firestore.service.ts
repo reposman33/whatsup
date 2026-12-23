@@ -1,6 +1,6 @@
 import { inject, Injectable } from '@angular/core';
 import { addDoc, collection, collectionData, doc, documentId, getDoc, Firestore, query, where, orderBy, DocumentReference, DocumentData, getDocs, docData, updateDoc, limit } from '@angular/fire/firestore';
-import { writeBatch } from 'firebase/firestore';
+import { deleteDoc, writeBatch } from 'firebase/firestore';
 import { Observable, combineLatest, firstValueFrom, map, of, switchMap } from 'rxjs';
 
 import { Contact, Group, Invitation, Membership, MembershipStatus, Message, New } from '@models';
@@ -28,6 +28,11 @@ export class FirestoreService implements StorageService{
   async addMessage(message: Message): Promise<void> {
     const messagesCollection = collection(this.firestore, 'messages')
     await addDoc(messagesCollection, message)
+  }
+
+  async deleteGroup(groupId: string): Promise<void> {
+    const groupCollectionRef = doc(this.firestore, 'groups', groupId)
+    return await deleteDoc(groupCollectionRef)
   }
 
   async deleteMemberShipOfGroup(contactId: string, groupId: string ) {
