@@ -1,5 +1,5 @@
 <div class="h-[400px] inset-0 z-20 flex justify-center items-center">
-  <div class="w-full bg-paper text-ink rounded-md px-12 pt-12 pb-3 shadow-card">
+  <div class="w-full bg-paper text-ink rounded-lg px-12 pt-12 pb-3 shadow-card">
   
     <div class="flex space-between items-center">
 
@@ -9,7 +9,7 @@
         type="text"
         id="group-name"
         placeholder="Hoe heet de groep?"
-        class="w-4/5 rounded-xl border-2 border-border p-3 mx-5"
+        class="w-4/5 rounded-lg border-2 border-border p-3 mx-5"
         (input)="updateGroup('name',$event)"
         [value]="group().name"/>
     </div>
@@ -21,7 +21,7 @@
         id="group-description"
         rows="2"
         placeholder="Waarvoor is de groep?"
-        class="group-description w-4/5 rounded-xl border-2 border-border overflow-y-auto p-3 m-5"
+        class="group-description w-4/5 rounded-lg border-2 border-border overflow-y-auto p-3 m-5"
         (input)="updateGroup('description',$event)"
         [value]="group().description"></textarea>
     </div>
