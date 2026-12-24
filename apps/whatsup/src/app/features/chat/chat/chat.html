@@ -1,8 +1,10 @@
 <section
-    class="w-3/5 rounded-xl bg-bubble-received-bg p-3 mb-3"
-    [class]="authService.currentContact()!.contactName">
-    <div class="text-xs italic brightness-50 text-right">
-        Op {{chat().timeStamp | date:"EEEE dd MMMM yyyy 'om' hh:mm:ss":"":"nl"}} schreef {{chat().sender}}:
+    class="flex flex-col w-3/5 rounded-xl border border-border bg-bubble-received-bg p-3 mb-3"
+    [class]="authService.currentContact().contactName === chat().senderName
+    ? 'bg-bubble-sent-bg text-bubble-sent-text self-start text-start'
+    : 'bg-bubble-received-bg text-bubble-received-text self-end text-end'">
+    <div class="text-xs italic brightness-50">
+        Op {{chat().timeStamp | date:"EEEE dd MMMM yyyy 'om' hh:mm:ss":"":"nl"}} schreef {{chat().senderName}}:
     </div>
-    {{chat().content}}
+    <div>{{chat().content}}</div>
 </section>

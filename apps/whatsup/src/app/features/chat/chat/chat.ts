@@ -12,6 +12,7 @@ import { AuthService } from '../../auth/data-access/auth.service';
   styleUrl: './chat.scss',
   encapsulation: ViewEncapsulation.Emulated,
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { class: 'flex flex-col' },
 })
 export class ChatComponent {
   chat = input.required<Message>()
