@@ -177,7 +177,7 @@ export class FirestoreService implements StorageService{
 
     return (collectionData(messagesQuery, {idField: 'id'}) as Observable<Message[]>).pipe(
         switchMap((messages: Message[]): Observable<Message[]> => {
-          const senderIds = [...new Set (messages.map((message: Message): string => message.sender))];
+          const senderIds = [...new Set (messages.map((message: Message): string => message.senderId))];
 
           if(senderIds.length === 0) {
             return of([]) as Observable<Message[]>
@@ -191,7 +191,7 @@ export class FirestoreService implements StorageService{
 
               return messages.map((message: Message): Message => ({
                 ...message,
-                sender: nameById.get(message.sender) ?? message.sender
+                senderId: nameById.get(message.senderId) ?? message.senderId
               }))
             })
           )

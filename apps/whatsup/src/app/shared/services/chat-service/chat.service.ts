@@ -62,7 +62,8 @@ export class ChatService {
     const message = {
       content: translated,
       groupId: this.selectedGroupId(),
-      sender: this.authService.currentContact().contactName,
+      senderId: this.authService.currentContact().contactId,
+      senderName: this.authService.currentContact().contactName,
       timeStamp: new Date().toISOString(),
     }
     // opslaan in Firestore db via service
