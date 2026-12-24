@@ -5,16 +5,16 @@
     
     <div class="flex flex-col justify-center w-full">
 
-      <div class="min-h-0 h-full overflow-y-auto w-full rounded-xl border-2 border-border p-2 mx-4">
+      <div class="min-h-0 h-full overflow-y-auto w-full rounded-lg border-2 border-border p-2 mx-4">
         @for(contact of availableContacts(); track contact.contactId) {
-          <button class="group relative rounded-xl w-full text-sm my-0.5 p-1 pl-2 hover:cursor-pointer
+          <button class="group relative rounded-lg w-full text-sm my-0.5 p-1 pl-2 hover:cursor-pointer
             bg-linear-to-b
             from-bg-gradient-start
             to-bg-gradient-end"
             (click)="selectContact(contact)"
           >
           <!-- gradients kunnen niet tansitioned worden maar opacity wel: transition de opacity van 0 - 100 on hover naar de omgekeerde transition van de button -->
-          <span class="absolute inset-0 rounded-xl w-full text-sm my-0.5 p-1 pl-2 hover:cursor-pointer
+          <span class="absolute inset-0 rounded-lg w-full text-sm my-0.5 p-1 pl-2 hover:cursor-pointer
             opacity-0 group-hover:opacity-100
             bg-linear-to-b
             from-bg-gradient-end
@@ -29,10 +29,10 @@
   </div>
 
   <!-- toon selected contacts -->
-  <div class="min-h-0 h-1/2 overflow-y-auto w-full rounded-xl border-2 border-border p-3 mx-4">
+  <div class="min-h-0 h-1/2 overflow-y-auto w-full rounded-lg border-2 border-border p-3 mx-4">
     @for (contact of selectedContacts(); track contact.contactId) {
       <button
-        class="group relative rounded-xl w-full text-sm my-0.5 p-1 pl-2
+        class="group relative rounded-lg w-full text-sm my-0.5 p-1 pl-2
         hover:cursor-pointer bg-linear-to-b
         from-bg-gradient-start to-bg-gradient-end text-action-primary "
         [class.text-text-muted]="pendingIds()?.has(contact.contactId)"
@@ -40,7 +40,7 @@
         (click)="unSelectContact(contact)"
       >
       <!-- gradients kunnen niet tansitioned worden maar opacity wel: transition de opacity van 0 - 100 on hover naar de omgekeerde transition van de button -->
-      <span class="absolute inset-0 rounded-xl w-full text-sm my-0.5 p-1 pl-2 hover:cursor-pointer
+      <span class="absolute inset-0 rounded-lg w-full text-sm my-0.5 p-1 pl-2 hover:cursor-pointer
         opacity-0 group-hover:opacity-100
         bg-linear-to-b
         from-bg-gradient-end

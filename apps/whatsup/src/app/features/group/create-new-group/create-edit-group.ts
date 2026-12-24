@@ -17,7 +17,7 @@ import { AuthService } from '../../auth/data-access/auth.service';
   encapsulation: ViewEncapsulation.Emulated,
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
-    class: 'block w-3/6 bg-dialog-bg rounded-xl shadow-card'
+    class: 'block w-3/6 bg-dialog-bg rounded-lg shadow-card'
   }
 })
 export class CreateEditGroupComponent {
