@@ -18,19 +18,6 @@
               [status]="group.membership.status"
               [(selectedGroupId)]="chatService.selectedGroupId">
             </group>
-
-            @if(chatService.contacts.isLoading()) {
-              <p>Contacts laden...</p>
-            } @else if(chatService.contacts.error()){
-              <p class="bg-red-500">Fout bij ophalen contacten: {{chatService.contacts.error()}}</p>
-            } @else {
-              @for(contact of chatService.contacts.value(); track contact.contactId) {
-                <contact
-                  [naam]="contact.contactName"
-                  [contactId]="contact.contactId">
-                </contact>
-              }
-            }
           }
         </div>
       }
@@ -47,6 +34,22 @@
  
     <main class="flex flex-col min-h-0 bg-blue-50 w-full h-full p-4">
 
+      <!-- toon contacts van groep -->
+      @if(chatService.selectedGroupId()) {
+      <div class="flex gap-2 border rounded-4xl p-1 bg-paper mb-3 border-border overflow-auto">
+        @if(chatService.contacts.isLoading()) {
+        <p>Contacts laden...</p>
+        } @else if(chatService.contacts.error()){
+        <p class="bg-red-500">Fout bij ophalen contacten: {{chatService.contacts.error()}}</p>
+        } @else if(chatService.selectedGroupId()){
+        @for(contact of chatService.contacts.value(); track contact.contactId) {
+        <contact [naam]="contact.contactName" [contactId]="contact.contactId"></contact>
+        }
+        }
+      </div>
+      }
+      
+      <!-- toon de messages -->
       <app-conversation></app-conversation>
       
       <router-outlet></router-outlet>
