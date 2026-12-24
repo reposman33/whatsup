@@ -1,6 +1,6 @@
-<div class="grid grid-cols-[1fr_auto-1fr]">  
-  <div class="col-start-2 font-brand text-size-section-title font-medium text-text-primary">
-
+<!-- <div class="grid grid-cols-[1fr_auto-1fr]">   -->
+<div class="flex justify-between items-end pb-1 text-text-muted color-">
+  <div class="">
     Welkom {{authService.currentContact().contactName}}, laatste login was {{authService.currentContact().lastSigninTime | date:'EEEE dd LLLL HH:MM:ss':'':'nl-NL'}}
   
   </div>
@@ -13,7 +13,8 @@
       (keyup)="logout()"
       tabindex="0"
       >
-        <path d="M180-120q-24 0-42-18t-18-42v-600q0-24 18-42t42-18h299v60H180v600h299v60H180Zm486-185-43-43 102-102H360v-60h363L621-612l43-43 176 176-174 174Z"/>
+      <path
+        d="M180-120q-24 0-42-18t-18-42v-600q0-24 18-42t42-18h299v60H180v600h299v60H180Zm486-185-43-43 102-102H360v-60h363L621-612l43-43 176 176-174 174Z" />
       </svg>
     </div>
   }
