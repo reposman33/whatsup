@@ -27,6 +27,7 @@
         type="password"
         (input)="password.set($event.target.value)"
         [value]="password()"
+        (keydown.enter)="login()"
         class="login-password"
         placeholder="Password"
       />
