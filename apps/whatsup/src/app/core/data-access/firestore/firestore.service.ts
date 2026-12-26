@@ -66,7 +66,8 @@ export class FirestoreService implements StorageService{
     if (!groupId) {
       return of([]) as Observable<Contact[]>;
     }
-    return (collectionData(query(collection(this.firestore, 'memberships'), where("groupId", "==", groupId)), {idField: 'id'}) as Observable<Membership[]>)
+    const contactsQuery = query(collection(this.firestore, 'memberships'), where("groupId", "==", groupId))
+    return (collectionData(contactsQuery, {idField: 'id'}) as Observable<Membership[]>)
     .pipe(
       switchMap((memberships: Membership[]): Observable<Contact[]> => {
         const userIds = memberships.map( (membership: Membership): string => membership.contactId);
