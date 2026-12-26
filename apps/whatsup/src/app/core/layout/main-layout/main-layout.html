@@ -1,11 +1,13 @@
 <div class="flex flex-col w-[1080px] h-[1020px] justify-center pl-10 pr-10">
+  
   <header></header>
+  
   <div class="flex h-9/12 w-full">
     <aside
-      class="flex flex-col justify-start items-center border border-border w-1/5 bg-paper rounded-lg p-3 mr-3 gap-3 overflow-y-auto">
-
-    <app-groups-component [groups]="groups"></app-groups-component>
-        
+    class="flex flex-col justify-start items-center border border-border w-1/5 bg-paper rounded-lg p-3 mr-3 gap-3 overflow-y-auto">
+    
+      <app-groups-component [groups]="groups"></app-groups-component>
+          
       <button
         class="self-end mt-auto w-1/3 border-2 rounded-full bg-dusk border-gray-200 hover:cursor-pointer hover:bg-dusk-light"
         (click)="addNewGroup()" >
@@ -14,6 +16,7 @@
           alt="nieuwe groep toevoegen"
           tabindex="0">
       </button>
+
     </aside>
  
     <main class="flex flex-col border border-border rounded-lg min-h-0 bg-blue-50 w-full h-full pt-4 pl-4 pr-4">
@@ -32,18 +35,18 @@
         (keyup)="closeModal($event)"
         tabindex="0">
 
-      <router-outlet name="modal" 
-          (activate)="groupService.addingNewGroup.set(true)" 
+        <router-outlet name="modal" (activate)="groupService.addingNewGroup.set(true)"
           (deactivate)="groupService.addingNewGroup.set(false)">
         </router-outlet>
-      </div>
 
+      </div>
       
       <footer class="h-auto bg-yellow-50 rounded-lg pl-3 mt-auto mb-0">
         <message-input></message-input>
       </footer>
       
       <p class="flex justify-end text-xs text-text-muted">{{version}}</p>
+    
     </main>
   </div>
 </div>
