@@ -98,13 +98,13 @@ export class FirestoreService implements StorageService{
 
     return (collectionData(membershipQuery, {idField: 'membershipId'}) as Observable<Membership[]>)
     .pipe(
-      switchMap((memberships: Membership[]): Observable<{group: Group; contact: Contact; membership: Membership}[]> => {
+      switchMap((memberships: Membership[]): Observable<GroupOverview[]> => {
 
         const groupIds = memberships.map( (membership: Membership): string => membership.groupId);
         const inviterIds = memberships.map( (membership: Membership): string => membership.inviterId);
 
         if(groupIds.length === 0) {
-          return of([]) as Observable<{group: Group; contact: Contact; membership: Membership}[]>
+          return of([]) as Observable<GroupOverview[]>
         }
         const contactsQuery = query(collection(this.firestore,'contacts'), where(documentId(), "in", inviterIds))
         const groupsQuery = query(collection(this.firestore, 'groups'), where(documentId(), "in", groupIds));
@@ -114,11 +114,11 @@ export class FirestoreService implements StorageService{
           collectionData(contactsQuery, {idField: 'contactId'}) as Observable<Contact[]>,
         ])
         .pipe(
-          map(([groups, contacts]): {group: Group; contact: Contact; membership: Membership}[] => {
+          map(([groups, contacts]): GroupOverview[] => {
             const groupsById = new Map(groups.map((group: Group) => [group.groupId,group]))
             const contactsById = new Map(contacts.map((contact: Contact) => [contact.contactId,contact]))
 
-            return memberships.flatMap((membership: Membership): {group: Group; contact: Contact; membership: Membership}[] => {
+            return memberships.flatMap((membership: Membership): GroupOverview[] => {
               const group = groupsById.get(membership.groupId)
               const contact = contactsById.get(membership.inviterId)
 
