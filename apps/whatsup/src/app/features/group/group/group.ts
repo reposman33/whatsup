@@ -43,8 +43,6 @@ export class GroupComponent {
   })
 
   async deleteGroupMembership($event: {$event: MouseEvent, groupId: string}) {
-    $event.$event.stopPropagation();
-      
     if(this.creatorId() === this.currentContactId) {
       if( this.contactsOfGroup.value().length > 1 ) {
         // er zijn nog leden van de groep 

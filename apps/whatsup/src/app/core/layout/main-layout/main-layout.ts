@@ -3,7 +3,7 @@ import { rxResource } from '@angular/core/rxjs-interop';
 import { Router, RouterModule } from "@angular/router";
 import { Observable } from 'rxjs'; 
 import { AuthService,
-  ContactComponent,
+  ContactsComponent,
   ConversationComponent,
   GroupComponent,
   GroupService,
@@ -17,7 +17,14 @@ import { COMMIT_SHA } from '../../../../version'
 
 @Component({
   selector: 'main-layout',
-  imports: [ContactComponent, ConversationComponent, GroupComponent, HeaderComponent, MessageInputComponent, RouterModule],
+  imports: [
+    ContactsComponent,
+    ConversationComponent,
+    GroupComponent,
+    HeaderComponent,
+    MessageInputComponent,
+    RouterModule
+  ],
   templateUrl: './main-layout.html',
   styleUrl: './main-layout.scss',
   encapsulation: ViewEncapsulation.Emulated,

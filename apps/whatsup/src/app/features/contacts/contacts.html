@@ -1,0 +1,14 @@
+@if(chatService.selectedGroupId()) {
+  <div
+    class="flex gap-2 border rounded-4xl p-1 bg-list-group-selected list-group-selected mb-3 border-border overflow-auto">
+    @if(chatService.contacts.isLoading()) {
+      <p>Contacts laden...</p>
+    } @else if(chatService.contacts.error()){
+      <p class="bg-red-500">Fout bij ophalen contacten: {{chatService.contacts.error()}}</p>
+    } @else if(chatService.selectedGroupId()){
+      @for(contact of chatService.contacts.value(); track contact.contactId) {
+        <contact [naam]="contact.contactName" [contactId]="contact.contactId"></contact>
+      }
+    }
+  </div>
+}
