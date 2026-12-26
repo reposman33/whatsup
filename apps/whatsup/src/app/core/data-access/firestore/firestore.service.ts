@@ -1,9 +1,13 @@
 import { inject, Injectable } from '@angular/core';
-import { addDoc, collection, collectionData, doc, documentId, getDoc, Firestore, query, where, orderBy, DocumentReference, DocumentData, getDocs, docData, updateDoc, limit } from '@angular/fire/firestore';
+import {
+  addDoc, collection, collectionData, doc, documentId,
+  getDoc, Firestore, query, where, orderBy, DocumentReference,
+  DocumentData, getDocs, docData, updateDoc, limit
+} from '@angular/fire/firestore';
 import { deleteDoc, writeBatch } from 'firebase/firestore';
 import { Observable, combineLatest, firstValueFrom, map, of, switchMap } from 'rxjs';
 
-import { Contact, Group, Invitation, Membership, MembershipStatus, Message, New } from '@models';
+import { Contact, Group, GroupOverview, Invitation, Membership, MembershipStatus, Message, New } from '@models';
 import { StorageService } from '../storage.service';
 import { UtilsService } from '@services';
 
@@ -86,7 +90,7 @@ export class FirestoreService implements StorageService{
     return docData(groupDocRef) as Observable<Group>;
   }
 
-  getGroups(userId: string, status: string[]): Observable<{group: Group; contact: Contact; membership: Membership}[]> {
+  getGroups(userId: string, status: string[]): Observable<GroupOverview[]> {
     const membershipQuery = query(collection(this.firestore, 'memberships'),
       where("contactId","==",userId),
       where("status", "in", status)

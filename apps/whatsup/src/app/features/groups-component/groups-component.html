@@ -1,0 +1,20 @@
+@let resource = groups();
+@if(resource.error()) {
+  <p class="bg-red-500">Fout bij ophalen pending Groepen: {{resource.error()}}</p>
+} @else {
+  <div class="flex flex-col w-4/5 shrink-0 relative z-10 gap-2">
+    @for(item of resource.value(); track item) {
+      <group
+        [createdAt]="item.membership.invitedAt"
+        [createdBy]="item.membership.invitedAt"
+        [creatorId]="item.group.creatorId"
+        [description]="item.group.description"
+        [fromUserId]="item.contact.contactName"
+        [groupId]="item.group.groupId"
+        [name]="item.group.name"
+        [status]="item.membership.status"
+        [(selectedGroupId)]="chatService.selectedGroupId">
+      </group>
+    }
+  </div>
+}

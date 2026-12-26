@@ -5,11 +5,11 @@ import { Observable } from 'rxjs';
 import { AuthService,
   ContactsComponent,
   ConversationComponent,
-  GroupComponent,
+  GroupsComponent,
   GroupService,
   MessageInputComponent
 } from '@features';
-import { Contact, Group, Membership } from '@models';
+import { GroupOverview } from '@models';
 import { ChatService, UtilsService } from '@services';
 import { HeaderComponent } from '../header/header';
 import { StorageService } from './../../data-access/storage.service';
@@ -20,7 +20,7 @@ import { COMMIT_SHA } from '../../../../version'
   imports: [
     ContactsComponent,
     ConversationComponent,
-    GroupComponent,
+    GroupsComponent,
     HeaderComponent,
     MessageInputComponent,
     RouterModule
@@ -41,7 +41,7 @@ export class MainLayoutComponent  {
   protected readonly version = COMMIT_SHA
 
   protected groups = rxResource({
-    stream: (): Observable<{group: Group; contact: Contact; membership: Membership}[]> => 
+    stream: (): Observable<GroupOverview[]> => 
       this.storageService.getGroups(this.authService.currentContactId(),['accepted','pending'])
   });
 
