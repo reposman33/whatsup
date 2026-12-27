@@ -7,7 +7,7 @@ import {
 import { deleteDoc, writeBatch } from 'firebase/firestore';
 import { Observable, combineLatest, firstValueFrom, map, of, switchMap } from 'rxjs';
 
-import { Contact, Group, GroupOverview, Invitation, Membership, MembershipStatus, Message, New } from '@models';
+import { Contact, ContactsWithMembership, ContactWithId, Group, GroupOverview, Invitation, Membership, MembershipStatus, Message, New } from '@models';
 import { StorageService } from '../storage.service';
 import { UtilsService } from '@services';
 
@@ -66,23 +66,54 @@ export class FirestoreService implements StorageService{
     return collectionData(contactsRef, { idField: 'contactId' }) as Observable<Contact[]>;    
   }
 
-  getContactsByGroup(groupId: string | undefined): Observable<Contact[]> {
+/**
+ * 
+ * @param groupId id van de groep waar contacts lid van zijn 
+ * @param filterIds ids die niet meegenomen moeten worden
+ * @returns 
+ */
+  getContactsByGroup(groupId: string, filterIds: string[] = []): Observable<ContactWithId[]> {
     if (!groupId) {
-      return of([]) as Observable<Contact[]>;
+      return of([]) as Observable<ContactWithId[]>;
     }
-    const contactsQuery = query(collection(this.firestore, 'memberships'), where("groupId", "==", groupId))
-    return (collectionData(contactsQuery, {idField: 'id'}) as Observable<Membership[]>)
+  
+    return (this.getMembershipsByGroup(groupId))
     .pipe(
-      switchMap((memberships: Membership[]): Observable<Contact[]> => {
-        const userIds = memberships.map( (membership: Membership): string => membership.contactId);
-        
-        if(userIds.length === 0) {
-          return of([]) as Observable<Contact[]>
-        }
-        return collectionData(
-          query(collection(this.firestore, 'contacts'), where(documentId(), "in", userIds)), {idField: 'contactId'}) as Observable<Contact[]>
+      switchMap((memberships: Membership[]) => {
+        const contactIds = memberships
+        .map(m => m.contactId)
+        .filter(id => !filterIds.includes(id))
+        const contactsQuery = query(collection(this.firestore, 'contacts'), where(documentId(), "in", contactIds))
+
+        return (collectionData(contactsQuery, {idField: 'id'}) as Observable<ContactWithId[]>)
       })
     )
+  }
+
+  getContactsWithMembershipByGroup(groupId: string, filterIds: string[] = []): Observable<ContactsWithMembership[]> {
+    return combineLatest([
+      this.getContactsByGroup(groupId, filterIds),
+      this.getMembershipsByGroup(groupId)
+    ])
+    .pipe(
+      map(([contacts, memberships]) => {
+
+        const contactsByContactId = new Map(contacts.map((c: ContactWithId ) => [c.id, c] as const))
+        
+        return memberships.flatMap((membership: Membership) => {
+          const contact = contactsByContactId.get(membership.contactId)
+          return contact ? {contact, membership} : []
+        })
+      })
+    )
+  }
+
+  getMembershipsByGroup(groupId: string): Observable<Membership[]> {
+    if (!groupId) {
+      return of([]) as Observable<Membership[]>;
+    }
+    const membershipsQuery = query(collection(this.firestore, 'memberships'), where("groupId", "==", groupId))
+    return (collectionData(membershipsQuery, {idField: 'membershipId'}) as Observable<Membership[]>)
   }
 
   getGroup(groupId: string): Observable<Group>{

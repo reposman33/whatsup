@@ -3,6 +3,7 @@ import { ChangeDetectionStrategy,
   input, ViewEncapsulation
 } from '@angular/core';
 import { Router } from '@angular/router';
+import { Membership } from '@models';
 import { ChatService } from '@services';
 
 @Component({
@@ -16,6 +17,7 @@ import { ChatService } from '@services';
 export class ContactComponent {
   naam = input<string>()
   contactId = input.required<string>()
+  status = input.required<Membership['status']>()
 
   protected chatService = inject(ChatService)
   private router = inject(Router)

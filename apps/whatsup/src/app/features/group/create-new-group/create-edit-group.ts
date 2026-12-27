@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component,
   inject, input, linkedSignal, ViewEncapsulation
 } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
-import { map, Observable, tap } from 'rxjs';
+import { Observable, tap } from 'rxjs';
 import { StorageService } from '@core';
 import { Contact, Group, MembershipStatus } from '@models';
 import { UtilsService } from '@services';
@@ -17,7 +17,7 @@ import { AuthService } from '../../auth/data-access/auth.service';
   encapsulation: ViewEncapsulation.Emulated,
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
-    class: 'block w-3/6 bg-dialog-bg rounded-lg shadow-card'
+    class: 'block w-3/6 bg-dialog-bg rounded-xl shadow-card'
   }
 })
 export class CreateEditGroupComponent {
@@ -38,16 +38,10 @@ export class CreateEditGroupComponent {
  
   private selectedContactsResource = rxResource({
     params: () => this.groupId(),
-    defaultValue: [] as Contact[],
+    defaultValue: [],
     stream: ({params}): Observable<Contact[]> =>
       this.storageService.getContactsByGroup(params)
       .pipe(
-        // haal de ingelogde gebruiker eruit
-        map((contacts: Contact[]): Contact[] =>
-          contacts.filter((contacts: Contact): boolean =>
-            contacts.contactId !== this.currentContactId
-          ),
-        ),
         tap((contacts: Contact[]) => this.initialSelectedContactsId = contacts.map((c: Contact): string => c.contactId))
       )
   })
