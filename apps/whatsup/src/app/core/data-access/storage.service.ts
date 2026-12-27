@@ -1,6 +1,6 @@
 import { DocumentData, DocumentReference } from '@angular/fire/firestore';
 import { Observable } from 'rxjs';
-import { Contact, Group, GroupOverview, Invitation, Membership, MembershipStatus, Message, New } from '@models';
+import { Contact, ContactsWithMembership, Group, GroupOverview, Invitation, Membership, MembershipStatus, Message, New } from '@models';
 
 export abstract class StorageService {
 
@@ -18,13 +18,17 @@ export abstract class StorageService {
   
   abstract getContacts(): Observable<Contact[]>
 
-  abstract getContactsByGroup(groupId: string | undefined): Observable<Contact[]>
+  abstract getContactsByGroup(groupId: string, filterIds?: string[]): Observable<Contact[]>
+
+  abstract getContactsWithMembershipByGroup(groupId: string | undefined, filterIds: string[]): Observable<ContactsWithMembership[]>
   
   abstract getGroup(groupId: string): Observable<Group>
 
   abstract getGroups(id: string, status: string[]): Observable<GroupOverview[]>
 
   abstract getInvitation(groupId: string, contactId: string): Observable<Invitation | undefined>
+
+  abstract getMembershipsByGroup(groupId: string): Observable<Membership[]>
 
   abstract getMessagesByGroup(id: string | undefined): Observable<Message[]>
   

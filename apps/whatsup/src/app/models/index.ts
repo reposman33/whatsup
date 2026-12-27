@@ -1,5 +1,6 @@
 export * from './addGroupResult.model';
 export * from './contact.model';
+export * from './contactsWithMembership.model';
 export * from './group.model';
 export * from './groupInvitation.model';
 export * from './groupOverview.model';

@@ -38,7 +38,7 @@ export class GroupComponent {
   private groepNietLeegPrompt = "Je kunt je deelname aan deze groep niet beeindigen omdat er nog andere contacten lid van zijn."
   private verwijderGroepPrompt = "Je bent de laatste deelnemer van deze groep. Wanneer je je lidmaatschap beeindigt wordt ook de groep verwijderd. Wil je dat?"
   private  contactsOfGroup = rxResource({
-    defaultValue: [] as Contact[],
+    defaultValue: [],
     stream: () => this.storageService.getContactsByGroup(this.groupId())
   })
 

@@ -4,7 +4,7 @@ import { Router } from '@angular/router';
 import { map, Observable, of } from 'rxjs';
 import { StorageService } from '@core';
 import { AuthService } from '@features';
-import { Contact, Message } from '@models';
+import { ContactsWithMembership, ContactWithId, Membership, Message } from '@models';
 import { UtilsService } from '../utils-service/utilsService';
 
 @Injectable({
@@ -36,15 +36,16 @@ export class ChatService {
       .sort((a: Message, b: Message) => a.timeStamp.localeCompare(b.timeStamp, 'nl-NL'))
 }  })
 
-  public contacts: ResourceRef<Contact[] | undefined> = rxResource({
+  public contactsWithMembership: ResourceRef<ContactsWithMembership[]> = rxResource({
     params: () => ({selectedGroupId: this.selectedGroupId()}),
-    stream: ({ params }): Observable<Contact[]> =>
+    defaultValue: [],
+    stream: ({ params }): Observable<ContactsWithMembership[]> =>
       params.selectedGroupId
-    ? this.storageService.getContactsByGroup(params.selectedGroupId).pipe(
+    ? this.storageService.getContactsWithMembershipByGroup(params.selectedGroupId, [this.authService.currentContactId()]).pipe(
       // filter ingelogde gebruiker uit lijst met contacten
-      map(contacts => contacts.filter(contact => contact.contactId !== this.authService.currentContactId()))
+      map((cm: {contact: ContactWithId, membership: Membership}[]) => cm.filter(cm => cm.contact.contactId !== this.authService.currentContactId()))
     )
-    : of([]) as Observable<Contact[]>
+    : of([]) as Observable<ContactsWithMembership[]>
   });
 
   async processMessage(chat: string) {
