@@ -2,7 +2,6 @@ import { ChangeDetectionStrategy,
   Component, computed, inject,
   input, ViewEncapsulation
 } from '@angular/core';
-import { Router } from '@angular/router';
 import { Membership } from '@models';
 import { ChatService } from '@services';
 
@@ -20,7 +19,6 @@ export class ContactComponent {
   status = input.required<Membership['status']>()
 
   protected chatService = inject(ChatService)
-  private router = inject(Router)
   protected initialen = computed(() => this.naam()?.trim()
   .split(' ')
   .map((naam): string => naam[0])
