@@ -1,0 +1,20 @@
+.badge {
+  position: relative;
+}
+
+.badge[data-badge]::after {
+  content: attr(data-badge);
+  position: absolute;
+  top: 0;
+  right: 0;
+  translate: 245% -170%;
+  height: 1em;
+  width: 1em;
+  display: grid;
+  place-items: center;
+  border-radius: 100%;
+  background: #dc2626;
+  color: #ffffff;
+  font: 700 0.75rem/1 system-ui, sans-serif;
+  box-shadow: 0 0 0 2px #ffffff;
+}

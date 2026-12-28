@@ -7,7 +7,10 @@
     transition-color w-10 h-10 rounded-full text-sm"
     [class]="status() === 'pending' ? 'text-text-muted bg-avatar-bg' : ''"
   tabindex="0"
-  [title]="naam() + (status() === 'pending' ? ' (' + status() + ')' : '')"
+  [title]="naam() + (status() === 'pending' ? ' (uitgenodigd)' : '')"
   >
+  @if(status() === 'pending'){
+  <button class="badge" data-badge="&#x22EF;"></button>
+  }
   {{ initialen() }}
 </div>

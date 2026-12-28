@@ -70,12 +70,6 @@ export class ChatService {
     // opslaan in Firestore db via service
     this.storageService.addMessage(message as unknown as Message)
     this.conversation.update(prev => [...prev, message as unknown as Message])
-
-    // // opslaan via n8n automated workflow
-    // this.http.post(AppConfig.n8n_webhook_url, message).subscribe(() => {
-    //   // this.storageService.addMessage(message as unknown as Message)
-    //   this.conversation.update(prev => [...prev, message as unknown as Message])
-    // })
   }
 
   getConversationId(senderID: string, receiverID: string) {
