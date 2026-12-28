@@ -5,7 +5,7 @@
     justify-around items-center
     bg-list-group-active
     hover:brightness-150transition-all
-    w-24 h-24 p-2 rounded-full
+    w-24 h-24 p-4 rounded-full
     text-sm text-center border-2 
     border-border cursor-pointer shrink-0"
   [attr.title]="description()"
@@ -20,6 +20,16 @@
           aria-label="Verwijder deze groep"
           class="hover:scale-110 hover:text-action-primary-hover transition-all."
           title="Verwijder deze groep"
+          (click)="deleteGroupMembership({$event: $event, groupId: groupId()})">&#x1F5D1;
+        </button>
+      @if(currentContactId === creatorId()) {
+        <button
+          aria-label="Bewerk deze groep"
+          class="hover:scale-110 hover:text-action-primary-hover transition-all."
+          title="Bewerk deze groep"
+          (click)="onEditGroup({$event: $event, groupId: groupId()})">&#x270E;
+        </button>
+      }      
           (click)="deleteGroupMembership({$event: $event, groupId: groupId()})">&#x1F5D1;
         </button>
       @if(currentContactId === creatorId()) {
