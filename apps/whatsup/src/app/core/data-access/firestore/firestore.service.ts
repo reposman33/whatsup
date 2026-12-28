@@ -85,7 +85,7 @@ export class FirestoreService implements StorageService{
         .filter(id => !filterIds.includes(id))
         const contactsQuery = query(collection(this.firestore, 'contacts'), where(documentId(), "in", contactIds))
 
-        return (collectionData(contactsQuery, {idField: 'id'}) as Observable<ContactWithId[]>)
+        return (collectionData(contactsQuery, {idField: 'contactId'}) as Observable<ContactWithId[]>)
       })
     )
   }

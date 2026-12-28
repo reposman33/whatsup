@@ -30,34 +30,31 @@ export class CreateEditGroupComponent {
   
   private initialSelectedContactsId: string[] = []
 
-  //  data ophalen
+  //  rxResources
   private availableContactsResource = rxResource({
     defaultValue: [] as Contact[],
     stream: () => this.storageService.getContacts()
   })
- 
   private selectedContactsResource = rxResource({
     params: () => this.groupId(),
     defaultValue: [],
     stream: ({params}): Observable<Contact[]> =>
-      this.storageService.getContactsByGroup(params)
+      this.storageService.getContactsByGroup(params, [this.authService.currentContactId()])
       .pipe(
         tap((contacts: Contact[]) => this.initialSelectedContactsId = contacts.map((c: Contact): string => c.contactId))
       )
   })
-  
   private groupResource = rxResource({
     params: () => this.groupId(),
     defaultValue: {name:'', description: ''} as Group,
     stream: ({params}) => this.storageService.getGroup(params)
   })
-
   private pendingIdsResource = rxResource({
     params: () => this.groupId(),
     stream: ({params}) => this.storageService.getPendingContactsForGroup(params)
   })
   
-  // writeable signals maken voor in de html
+  // LinkedSignals
   protected availableContacts = linkedSignal(() => {
     const selectedContactsIds = new Set(this.selectedContacts().map((c: Contact) => c.contactId))
     // verwijder geselecteerde contacts uit available contacts
@@ -65,11 +62,11 @@ export class CreateEditGroupComponent {
     .value()
     .filter((c: Contact): boolean => !selectedContactsIds.has(c.contactId) && c.contactId !== this.authService.currentContactId())
   })
-  
   protected group = linkedSignal(() => this.groupResource.value())
   protected selectedContacts = linkedSignal(() => this.selectedContactsResource.value())
   protected pendingIds = linkedSignal(() => this.pendingIdsResource.value())
 
+  // methods
   protected closeDialog(){
     this.groupService.closeNewGroupDialog()
   }
