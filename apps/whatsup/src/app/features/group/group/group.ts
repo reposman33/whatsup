@@ -1,12 +1,11 @@
 import { ChangeDetectionStrategy, Component,
-  inject, input, model, ViewEncapsulation
+  computed,inject, input, model, ViewEncapsulation
 } from '@angular/core';
 import { Router } from '@angular/router';
 import { StorageService } from '@core';
-import { UtilsService } from '@services';
+import { ChatService, UtilsService } from '@services';
 import { AuthService } from '../../auth/data-access/auth.service';
 import { rxResource } from '@angular/core/rxjs-interop';
-import { Contact } from '@models';
 
 @Component({
   selector: 'group',
@@ -28,11 +27,23 @@ export class GroupComponent {
   status = input<string>('accepted')
 
   protected authService = inject(AuthService)
+  protected chatService = inject(ChatService)
   protected router = inject(Router)
   protected storageService = inject(StorageService)
   protected utilsService = inject(UtilsService)
 
   protected currentContactId = this.authService.currentContactId()
+
+// this.selectedGroupId()
+
+  protected pendingMembershipCount = computed(() =>
+    this.selectedGroupId()
+  ? this.chatService.contactsWithMembership.value()
+  .reduce((acc,{membership}) => {
+    return acc += membership.status === 'pending' ? 1 : 0
+  },0)
+  : 0
+)
 
   private deletePrompt = "Wil je echt je deelname aan deze groep beeindigen? Je zult dan geen berichten meer ontvangen van deze groep en je deelname wordt verwijderd."
   private groepNietLeegPrompt = "Je kunt je deelname aan deze groep niet beeindigen omdat er nog andere contacten lid van zijn."
