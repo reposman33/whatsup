@@ -79,13 +79,24 @@ export class FirestoreService implements StorageService{
   
     return (this.getMembershipsByGroup(groupId))
     .pipe(
-      switchMap((memberships: Membership[]) => {
+      switchMap(async (memberships: Membership[]) => {
         const contactIds = memberships
         .map(m => m.contactId)
         .filter(id => !filterIds.includes(id))
-        const contactsQuery = query(collection(this.firestore, 'contacts'), where(documentId(), "in", contactIds))
 
-        return (collectionData(contactsQuery, {idField: 'contactId'}) as Observable<Contact[]>)
+        if(!contactIds.length) {
+          return []
+        }
+
+        const chunks: string[][] = []
+        for(let i = 0; i < contactIds.length; i += 30) {
+          chunks.push(contactIds.slice(i, i+30))
+        }
+
+        const snapshots = await Promise.all(
+          chunks.map(ids => getDocs(query(collection(this.firestore, 'contacts'), where(documentId(), "in", ids))))
+        )
+        return snapshots.flatMap(s => s.docs.map(doc => ({contactId: doc.id, ...(doc.data() as Omit<Contact, 'contactId'>)})))
       })
     )
   }
