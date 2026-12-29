@@ -1,6 +1,6 @@
 @if(chatService.selectedGroupId()) {
   <div
-    class="flex gap-2 border rounded-4xl p-1 bg-list-group-selected list-group-selected mb-3 border-border overflow-auto">
+    class="flex gap-2 min-h-[3rem] border rounded-4xl p-1 bg-list-group-selected list-group-selected mb-3 border-border overflow-auto">
     @if(chatService.contactsWithMembership.isLoading()) {
       <p>Contacts laden...</p>
     } @else if(chatService.contactsWithMembership.error()){
