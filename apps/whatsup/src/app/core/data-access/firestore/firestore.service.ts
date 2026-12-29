@@ -99,7 +99,6 @@ export class FirestoreService implements StorageService{
       map(([contacts, memberships]) => {
 
         const contactsByContactId = new Map(contacts.map((c: Contact ) => [c.contactId, c] as const))
-        console.log('contacts: ', contacts);
         return memberships.flatMap((membership: Membership) => {
           const contact = contactsByContactId.get(membership.contactId)
           return contact ? {contact, membership} : []

@@ -152,4 +152,25 @@
       font-size: var(--text-size-input);
       }
    }
+      /**
+      toon badge in rechterbovenhoek parent.
+       Let op: parent position moet relative zijn
+       */
+      .badge {
+         position: absolute;
+         right: 0;
+         top: 0;
+         z-index: 20;
+      }
+   
+      .badge[data-badge]::after {
+         background: #dc2626;
+         border-radius: 100%;
+         border-width: 1px;
+         color: #ffffff;
+         content: attr(data-badge);
+         display: block;
+         font: 700 0.75rem/1 system-ui, sans-serif;
+         width: 1.1em;
+      }
 }

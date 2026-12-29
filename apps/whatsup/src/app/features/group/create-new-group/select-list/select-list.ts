@@ -12,7 +12,7 @@ import { Contact } from '@models';
 export class SelectList {
   availableContacts = model<Contact[]>([])
   selectedContacts = model<Contact[]>([])
-  pendingIds = input<Set<string>>()
+  pendingIds = input.required<Set<string>>()
 
   protected selectContact(contact: Contact) {
     this.availableContacts.update((contacts: Contact[]) => contacts.filter((c: Contact) => c !==  contact))

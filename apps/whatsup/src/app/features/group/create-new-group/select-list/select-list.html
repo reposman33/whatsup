@@ -35,20 +35,25 @@
         class="group relative rounded-lg w-full text-sm my-0.5 p-1 pl-2
         hover:cursor-pointer bg-linear-to-b
         from-bg-gradient-start to-bg-gradient-end text-action-primary "
-        [class.text-text-muted]="pendingIds()?.has(contact.contactId)"
-        [title]="pendingIds()?.has(contact.contactId) ? 'Uitnodiging nog niet bevestigd' : ''"
+        [class.text-text-muted]="pendingIds().has(contact.contactId)"
+        [title]="pendingIds().has(contact.contactId) ? 'Uitnodiging nog niet bevestigd' : ''"
         (click)="unSelectContact(contact)"
       >
-      <!-- gradients kunnen niet tansitioned worden maar opacity wel: transition de opacity van 0 - 100 on hover naar de omgekeerde transition van de button -->
-      <span class="absolute inset-0 rounded-lg w-full text-sm my-0.5 p-1 pl-2 hover:cursor-pointer
-        opacity-0 group-hover:opacity-100
-        bg-linear-to-b
-        from-bg-gradient-end
-        to-bg-gradient-start
-        transition-opacity duration-300"
-        [class.opacity-100]="false"></span>
-      <span class="relative z-10">{{contact.contactName}} - {{contact.email}}</span>
+        <!-- gradients kunnen niet tansitioned worden maar opacity wel: transition de opacity van 0 - 100 on hover naar de omgekeerde transition van de button -->
+        <span class="absolute inset-0 rounded-lg w-full
+                  text-sm my-0.5 p-1 pl-2 hover:cursor-pointer
+                  opacity-0 group-hover:opacity-100
+                  bg-linear-to-b
+                  from-bg-gradient-end
+                  to-bg-gradient-start
+                  transition-opacity duration-300"
+          [class.opacity-100]="false">
+        </span>
+        <span class="relative z-10">{{contact.contactName}} - {{contact.email}}</span>
+        @if(pendingIds().has(contact.contactId)){
+        <button class="badge" data-badge="&#x22EF;"> </button>
+        }
       </button>
-    }          
+    }
   </div>
 </div>
