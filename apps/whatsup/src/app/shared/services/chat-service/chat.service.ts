@@ -4,7 +4,7 @@ import { Router } from '@angular/router';
 import { map, Observable, of } from 'rxjs';
 import { StorageService } from '@core';
 import { AuthService } from '@features';
-import { ContactsWithMembership, ContactWithId, Membership, Message } from '@models';
+import { Contact, ContactsWithMembership,  Membership,  Message } from '@models';
 import { UtilsService } from '../utils-service/utilsService';
 
 @Injectable({
@@ -43,7 +43,7 @@ export class ChatService {
       params.selectedGroupId
     ? this.storageService.getContactsWithMembershipByGroup(params.selectedGroupId, [this.authService.currentContactId()]).pipe(
       // filter ingelogde gebruiker uit lijst met contacten
-      map((cm: {contact: ContactWithId, membership: Membership}[]) => cm.filter(cm => cm.contact.contactId !== this.authService.currentContactId()))
+      map((cm: {contact: Contact, membership: Membership}[]) => cm.filter(cm => cm.contact.contactId !== this.authService.currentContactId()))
     )
     : of([]) as Observable<ContactsWithMembership[]>
   });

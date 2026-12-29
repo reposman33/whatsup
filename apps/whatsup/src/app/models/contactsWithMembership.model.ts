@@ -1,6 +1,6 @@
-import { ContactWithId, Membership } from "@models";
+import { Contact, Membership } from "@models";
 
 export type ContactsWithMembership = {
-  contact: ContactWithId;
+  contact: Contact;
   membership: Membership;
 }

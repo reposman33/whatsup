@@ -6,5 +6,3 @@ export type Contact = {
   password?: string;
   registrationTime: string;
 }
-
-export type ContactWithId = Contact & {id: string}

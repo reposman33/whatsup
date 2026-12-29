@@ -7,7 +7,7 @@ import {
 import { deleteDoc, writeBatch } from 'firebase/firestore';
 import { Observable, combineLatest, firstValueFrom, map, of, switchMap } from 'rxjs';
 
-import { Contact, ContactsWithMembership, ContactWithId, Group, GroupOverview, Invitation, Membership, MembershipStatus, Message, New } from '@models';
+import { Contact, ContactsWithMembership, Group, GroupOverview, Invitation, Membership, MembershipStatus, Message, New } from '@models';
 import { StorageService } from '../storage.service';
 import { UtilsService } from '@services';
 
@@ -72,9 +72,9 @@ export class FirestoreService implements StorageService{
  * @param filterIds ids die niet meegenomen moeten worden
  * @returns 
  */
-  getContactsByGroup(groupId: string, filterIds: string[] = []): Observable<ContactWithId[]> {
+  getContactsByGroup(groupId: string, filterIds: string[] = []): Observable<Contact[]> {
     if (!groupId) {
-      return of([]) as Observable<ContactWithId[]>;
+      return of([]) as Observable<Contact[]>;
     }
   
     return (this.getMembershipsByGroup(groupId))
@@ -85,7 +85,7 @@ export class FirestoreService implements StorageService{
         .filter(id => !filterIds.includes(id))
         const contactsQuery = query(collection(this.firestore, 'contacts'), where(documentId(), "in", contactIds))
 
-        return (collectionData(contactsQuery, {idField: 'contactId'}) as Observable<ContactWithId[]>)
+        return (collectionData(contactsQuery, {idField: 'contactId'}) as Observable<Contact[]>)
       })
     )
   }
@@ -98,8 +98,8 @@ export class FirestoreService implements StorageService{
     .pipe(
       map(([contacts, memberships]) => {
 
-        const contactsByContactId = new Map(contacts.map((c: ContactWithId ) => [c.id, c] as const))
-        
+        const contactsByContactId = new Map(contacts.map((c: Contact ) => [c.contactId, c] as const))
+        console.log('contacts: ', contacts);
         return memberships.flatMap((membership: Membership) => {
           const contact = contactsByContactId.get(membership.contactId)
           return contact ? {contact, membership} : []
