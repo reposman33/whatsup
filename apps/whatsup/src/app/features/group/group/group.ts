@@ -34,8 +34,6 @@ export class GroupComponent {
 
   protected currentContactId = this.authService.currentContactId()
 
-// this.selectedGroupId()
-
   protected pendingMembershipCount = computed(() =>
     this.selectedGroupId()
   ? this.chatService.contactsWithMembership.value()
@@ -43,7 +41,7 @@ export class GroupComponent {
     return acc += membership.status === 'pending' ? 1 : 0
   },0)
   : 0
-)
+  )
 
   private deletePrompt = "Wil je echt je deelname aan deze groep beeindigen? Je zult dan geen berichten meer ontvangen van deze groep en je deelname wordt verwijderd."
   private groepNietLeegPrompt = "Je kunt je deelname aan deze groep niet beeindigen omdat er nog andere contacten lid van zijn."
@@ -63,11 +61,13 @@ export class GroupComponent {
         // de eigenaar is de laatste 
         if(confirm(this.verwijderGroepPrompt)) {
           this.storageService.deleteGroup(this.groupId())
+          this.chatService.selectedGroupId.set(undefined)
           return this.storageService.deleteMemberShipOfGroup(this.authService.currentContactId(), $event.groupId)
         }
       }
     } else {
       if(confirm(this.deletePrompt)) {
+        this.chatService.selectedGroupId.set(undefined)
         return this.storageService.deleteMemberShipOfGroup(this.authService.currentContactId(), $event.groupId)
       }
     }

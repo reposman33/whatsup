@@ -44,7 +44,7 @@ export class FirestoreService implements StorageService{
     const membershipDocs = await getDocs(membershipQuery)
 
     if(membershipDocs.empty) {
-      throw new Error(`Geen membership gevonden voorcontact met id: ${contactId}`)
+      throw new Error(`Geen membership gevonden voor contact met id: ${contactId}`)
     }
     const batch = writeBatch(this.firestore)
     membershipDocs.docs.forEach(doc => batch.delete(doc.ref))
