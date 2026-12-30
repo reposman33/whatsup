@@ -1,8 +1,9 @@
 <!-- <div class="grid grid-cols-[1fr_auto-1fr]">   -->
 <div class="flex justify-between items-center pb-1 text-text-muted color-">
+  <img src="assets/img/group-chat-icon-bw.svg" class="w-[4rem] ml-[3rem]" alt="groupchat icon">
   <div class="pl-6">
-    Welkom {{authService.currentContact().contactName}}, laatste login was {{authService.currentContact().lastSigninTime | date:'EEEE dd LLLL HH:MM:ss':'':'nl-NL'}}
-  
+    Welkom {{authService.currentContact().contactName}}, laatste login was {{authService.currentContact().lastSigninTime |
+    date:'EEEE dd LLLL HH:MM:ss':'':'nl-NL'}}
   </div>
 
   @if(authService.currentContact()) {
