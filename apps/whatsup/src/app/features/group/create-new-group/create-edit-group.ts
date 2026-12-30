@@ -51,6 +51,7 @@ export class CreateEditGroupComponent {
   })
   private pendingIdsResource = rxResource({
     params: () => this.groupId(),
+    defaultValue: new Set<string>,
     stream: ({params}) => this.storageService.getPendingContactsForGroup(params)
   })
   
