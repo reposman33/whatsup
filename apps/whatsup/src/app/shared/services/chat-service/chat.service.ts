@@ -50,14 +50,15 @@ export class ChatService {
 
   async processMessage(chat: string) {
     // bepaal of er vertaald moet worden
-    const sourceAndTargetLang = chat.match(/(\w{2}):(\w{2})/)
+    const sourceAndTargetLanguageRE = /[a-z]{2}:\[a-z]{2}/
+    const sourceAndTargetLang = chat.match(sourceAndTargetLanguageRE)
     let translated = chat
 
     if(sourceAndTargetLang) {
       // voer vertaling uit
       const sourceLang = sourceAndTargetLang[1]
       const targetLang = sourceAndTargetLang[2]
-      translated = await this.utilsService.translateText(chat.replace(/\w{2}:\w{2}/, ""), sourceLang, targetLang)
+      translated = await this.utilsService.translateText(chat.replace(sourceAndTargetLanguageRE, ""), sourceLang, targetLang)
     }
     // maak een Message object
     const message = {
