@@ -6,10 +6,11 @@ import { StorageService } from '@core';
 import { ChatService, UtilsService } from '@services';
 import { AuthService } from '../../auth/data-access/auth.service';
 import { rxResource } from '@angular/core/rxjs-interop';
+import { TruncatePipe } from '../../../shared/pipes/truncate/truncate-pipe';
 
 @Component({
   selector: 'group',
-  imports: [],
+  imports: [ TruncatePipe ],
   templateUrl: './group.html',
   styleUrl: './group.scss',
   encapsulation: ViewEncapsulation.Emulated,

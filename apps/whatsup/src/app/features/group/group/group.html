@@ -13,9 +13,9 @@
   (click)="status() === 'pending' ? showInvitationModal() : onSelectGroup(groupId())"
   (keyup)="status() === 'pending' ? showInvitationModal() : onSelectGroup(groupId())"
   >
-  <span class="text-primary">{{ name() }}</span>
+  <span class="text-primary">{{ name() | truncate:9}}</span>
   @if(status() === 'accepted') {
-    <div class="flex justify-around gap-2 w-full cursor-pointer">
+    <div class="flex justify-around gap-2 w-full mt-[2rem] cursor-pointer">
       <button
           aria-label="Verwijder deze groep"
           class="hover:scale-110 hover:text-action-primary-hover transition-all."
